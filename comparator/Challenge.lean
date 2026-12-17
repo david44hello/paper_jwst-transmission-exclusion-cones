@@ -1,0 +1,455 @@
+-- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
+module
+
+public import JwstCone.Defs.Basic
+
+/-!
+# Paper statements for "Geometrically Contained Stellar-Contamination Cones, Offset-Invariant
+Exponential-Lift Cloud- and Mie-Aerosol Exclusion Bounds, Non-Isothermal Terminator Sandwiches, and a
+Twelve-Planet JWST Transmission Audit"
+
+One declaration per formalized claim, named by the theorem, part or display of the paper.
+
+The mathematical content of Theorems 1, 2A, 2B, 3A, 3B, 3C and 4 is stated here. The observational
+audit (Sections 5–7: archival spectra, solver runs, simulations and their printed numbers) is a record
+of computer runs and is not formalized.
+
+One named hypothesis carries a cited result: `BorellTIS` (the Borell–TIS Gaussian concentration
+inequality), in `thm4_concentration`.
+-/
+
+@[expose] public section
+
+namespace JwstCone
+
+open Real MeasureTheory ProbabilityTheory Filter
+open scoped Topology Matrix
+
+variable {N Q : ℕ}
+
+/-! ## Theorem 1 -/
+
+/-- Display (1): pointwise containment `0 ≤ μ_occ ≤ μ_out` with `1ᵀ μ_out = 1` and the area bounds
+is the same as display (1) for `(μ_occ, μ_unocc)` with `μ_unocc = μ_out - μ_occ`. -/
+theorem eq1_containment_iff (D0min D0max : ℝ) (μocc μout : Fin Q → ℝ) :
+    ((∀ q, 0 ≤ μocc q ∧ μocc q ≤ μout q) ∧ ∑ q, μout q = 1 ∧
+        D0min ≤ ∑ q, μocc q ∧ ∑ q, μocc q ≤ D0max) ↔
+      IsContainment D0min D0max μocc (μout - μocc) := by
+  sorry
+
+/-- The one-bin example after display (1): intensities `I = (1, 4)` and a 10% chord over the bright
+component give depth `0.4/(0.9 + 0.4) = 4/13`; per-column normalization (`I = (1, 1)`) gives `0.10`. -/
+theorem eq1_brightness_example :
+    depthModel (![![1, 4]] : Fin 1 → Fin 2 → ℝ) ![0, 1 / 10] ![9 / 10, 0] 0 = 4 / 13 ∧
+      depthModel (![![1, 1]] : Fin 1 → Fin 2 → ℝ) ![0, 1 / 10] ![9 / 10, 0] 0 = 1 / 10 := by
+  sorry
+
+/-- Displays (3a)–(3b) (Charnes–Cooper): for a configuration satisfying display (1), the tolerance
+`|D_obs,i - D_model,i| ≤ t σ_i` is the pair of linear inequalities (3a), (3b). -/
+theorem thm1_charnes_cooper (I : Fin N → Fin Q → ℝ) (Dobs σ : Fin N → ℝ) (D0min D0max t : ℝ)
+    (μocc μunocc : Fin Q → ℝ) (hI : ∀ i q, 0 < I i q)
+    (hμ : IsContainment D0min D0max μocc μunocc) (i : Fin N) :
+    |Dobs i - depthModel I μocc μunocc i| ≤ t * σ i ↔
+      ((Dobs i - 1 - t * σ i) * flux I μocc i + (Dobs i - t * σ i) * flux I μunocc i ≤ 0 ∧
+        -(Dobs i - 1 + t * σ i) * flux I μocc i - (Dobs i + t * σ i) * flux I μunocc i ≤ 0) := by
+  sorry
+
+/-- Remark on the `L₂` TLSE loss: with `N = 1`, `I = (1, 2)`, `μ_occ = (1/2, 0)`,
+`μ_unocc = ((1-x)/2, x/2)` and `D_obs = 1`, the model depth is `1/(2+x)`, the squared residual
+`(1 - 1/(2+x))²` has second derivative `(-2-4x)/(2+x)⁴ < 0` on `[0, 1]`, and it is not convex there. -/
+theorem remark_L2_nonconvex :
+    (∀ x ∈ Set.Icc (0 : ℝ) 1,
+        depthModel (![![1, 2]] : Fin 1 → Fin 2 → ℝ) ![1 / 2, 0] ![(1 - x) / 2, x / 2] 0 = 1 / (2 + x)) ∧
+      (∀ x ∈ Set.Icc (0 : ℝ) 1,
+        HasDerivAt (deriv fun y : ℝ => (1 - 1 / (2 + y)) ^ 2) ((-2 - 4 * x) / (2 + x) ^ 4) x ∧
+          (-2 - 4 * x) / (2 + x) ^ 4 < 0) ∧
+      ¬ ConvexOn ℝ (Set.Icc (0 : ℝ) 1) (fun x : ℝ => (1 - 1 / (2 + x)) ^ 2) := by
+  sorry
+
+/-- Theorem 1(1): the slack LP is feasible, its slack is bounded below by `0`, and its minimum
+`s*(t)` is attained. -/
+theorem thm1_feasible (I : Fin N → Fin Q → ℝ) (Dobs σ : Fin N → ℝ) (D0min D0max t : ℝ)
+    (hQ : 0 < Q) (hI : ∀ i q, 0 < I i q) (hσ : ∀ i, 0 < σ i) (h0 : 0 < D0min)
+    (h01 : D0min ≤ D0max) (h1 : D0max < 1) (ht : 0 ≤ t) :
+    (∃ μocc μunocc : Fin Q → ℝ, ∃ s : ℝ, SlackFeasible I Dobs σ D0min D0max t μocc μunocc s) ∧
+      (∀ μocc μunocc s, SlackFeasible I Dobs σ D0min D0max t μocc μunocc s → 0 ≤ s) ∧
+      ∃ μocc μunocc : Fin Q → ℝ,
+        SlackFeasible I Dobs σ D0min D0max t μocc μunocc (sStar I Dobs σ D0min D0max t) := by
+  sorry
+
+/-- Theorem 1(1): strong duality with zero primal–dual gap: the dual of the slack LP attains the
+value `s*(t)`, and no dual-feasible point exceeds it. -/
+theorem thm1_strong_duality (I : Fin N → Fin Q → ℝ) (Dobs σ : Fin N → ℝ)
+    (D0min D0max t : ℝ) (hQ : 0 < Q) (hI : ∀ i q, 0 < I i q) (hσ : ∀ i, 0 < σ i)
+    (h0 : 0 < D0min) (h01 : D0min ≤ D0max) (h1 : D0max < 1) (ht : 0 ≤ t) :
+    (∃ (yp ym : Fin N → ℝ) (yhi ylo w : ℝ), SlackDualFeasible I Dobs σ t yp ym yhi ylo w ∧
+        slackDualObjective D0min D0max yhi ylo w = sStar I Dobs σ D0min D0max t) ∧
+      ∀ (yp ym : Fin N → ℝ) (yhi ylo w : ℝ), SlackDualFeasible I Dobs σ t yp ym yhi ylo w →
+        slackDualObjective D0min D0max yhi ylo w ≤ sStar I Dobs σ D0min D0max t := by
+  sorry
+
+/-- Theorem 1(2): the observed spectrum lies within `t σ_D` of the containment set (1)–(2) if and only
+if `s*(t) = 0`. -/
+theorem thm1_within_iff (I : Fin N → Fin Q → ℝ) (Dobs σ : Fin N → ℝ) (D0min D0max t : ℝ)
+    (hQ : 0 < Q) (hI : ∀ i q, 0 < I i q) (hσ : ∀ i, 0 < σ i) (h0 : 0 < D0min)
+    (h01 : D0min ≤ D0max) (h1 : D0max < 1) (ht : 0 ≤ t) :
+    sStar I Dobs σ D0min D0max t = 0 ↔
+      ∃ μocc μunocc : Fin Q → ℝ, IsContainment D0min D0max μocc μunocc ∧
+        ∀ i, |Dobs i - depthModel I μocc μunocc i| ≤ t * σ i := by
+  sorry
+
+/-- Theorem 1(2): `t*_TLSE` is attained, `s*(t*_TLSE) = 0`, and `s*(t) = 0` exactly for
+`t ≥ t*_TLSE` (so bisection determines it). -/
+theorem thm1_tStar_attained (I : Fin N → Fin Q → ℝ) (Dobs σ : Fin N → ℝ) (D0min D0max : ℝ)
+    (hQ : 0 < Q) (hI : ∀ i q, 0 < I i q) (hσ : ∀ i, 0 < σ i) (h0 : 0 < D0min)
+    (h01 : D0min ≤ D0max) (h1 : D0max < 1) :
+    0 ≤ tStarTLSE I Dobs σ D0min D0max ∧
+      sStar I Dobs σ D0min D0max (tStarTLSE I Dobs σ D0min D0max) = 0 ∧
+      ∀ t, 0 ≤ t → (sStar I Dobs σ D0min D0max t = 0 ↔ tStarTLSE I Dobs σ D0min D0max ≤ t) := by
+  sorry
+
+/-- Theorem 1(3): a Farkas certificate `(y⁺, y⁻, y_hi, y_lo ≥ 0, v)` with `A_ubᵀ y + v 1 ≥ 0` and
+`y_hi D₀^max - y_lo D₀^min + v < 0` proves that no configuration satisfying (1) lies within `t σ_D`. -/
+theorem thm1_farkas (I : Fin N → Fin Q → ℝ) (Dobs σ : Fin N → ℝ) (D0min D0max t : ℝ)
+    (hI : ∀ i q, 0 < I i q) (yp ym : Fin N → ℝ) (yhi ylo v : ℝ)
+    (hyp : ∀ i, 0 ≤ yp i) (hym : ∀ i, 0 ≤ ym i) (hyhi : 0 ≤ yhi) (hylo : 0 ≤ ylo)
+    (hocc : ∀ q, 0 ≤ (∑ i, (yp i * (Dobs i - 1 - t * σ i) - ym i * (Dobs i - 1 + t * σ i)) * I i q)
+      + yhi - ylo + v)
+    (hunocc : ∀ q, 0 ≤ (∑ i, (yp i * (Dobs i - t * σ i) - ym i * (Dobs i + t * σ i)) * I i q) + v)
+    (hneg : yhi * D0max - ylo * D0min + v < 0) :
+    ¬ ∃ μocc μunocc : Fin Q → ℝ, IsContainment D0min D0max μocc μunocc ∧
+        ∀ i, |Dobs i - depthModel I μocc μunocc i| ≤ t * σ i := by
+  sorry
+
+/-! ## Theorem 2 -/
+
+/-- Theorem 2A: the rescaling (5) leaves display (4) invariant and preserves nonnegativity,
+coefficient ratios and zero coefficients. -/
+theorem thm2A_gauge (h r0 Δr : ℝ) (hh : 0 < h) (K : Fin N → Fin Q → ℝ) (c : Fin Q → ℝ)
+    (hpos : ∀ i, 0 < ∑ j, K i j * c j) :
+    (∀ i, logOpacityRadius h (r0 + Δr) K (Real.exp (-Δr / h) • c) i =
+        logOpacityRadius h r0 K c i) ∧
+      (∀ j, 0 ≤ c j → 0 ≤ (Real.exp (-Δr / h) • c) j) ∧
+      (∀ j j', (Real.exp (-Δr / h) • c) j / (Real.exp (-Δr / h) • c) j' = c j / c j') ∧
+      ∀ j, (Real.exp (-Δr / h) • c) j = 0 ↔ c j = 0 := by
+  sorry
+
+/-- Theorem 2B: display (4) without the excluded columns holds with bounded channel offsets
+`|Δr_m| ≤ δ_m` (`Δr_0 = 0`) if and only if the linear system (6) has a solution with multipliers
+`α_m ∈ [e^{-δ_m/h}, e^{δ_m/h}]` (`α_0 = 1`) and nonnegative coefficients. Channel `0` is the reference;
+`allowed` marks the dictionary columns kept. -/
+theorem thm2B_lifting {M : ℕ} (K : Fin N → Fin Q → ℝ) (allowed : Fin Q → Prop)
+    (ch : Fin N → Fin (M + 1)) (robs : Fin N → ℝ) (δ : Fin (M + 1) → ℝ) (h rbar : ℝ) (hh : 0 < h) :
+    (∃ Δr : Fin (M + 1) → ℝ, Δr 0 = 0 ∧ (∀ m, |Δr m| ≤ δ m) ∧
+        ∃ (r0 : ℝ) (c : Fin Q → ℝ), (∀ j, 0 ≤ c j) ∧ (∀ j, ¬ allowed j → c j = 0) ∧
+          ∀ i, 0 < ∑ j, K i j * c j ∧ robs i + Δr (ch i) = logOpacityRadius h r0 K c i) ↔
+      (∃ α : Fin (M + 1) → ℝ, α 0 = 1 ∧
+        (∀ m, Real.exp (-δ m / h) ≤ α m ∧ α m ≤ Real.exp (δ m / h)) ∧
+        ∃ c : Fin Q → ℝ, (∀ j, 0 ≤ c j) ∧ (∀ j, ¬ allowed j → c j = 0) ∧
+          ∀ i, α (ch i) * Real.exp ((robs i - rbar) / h) = ∑ j, K i j * c j) := by
+  sorry
+
+/-- Section 3.2: the outer additive-depth box. A base depth fitting the observation within `t σ`
+after an additive offset `|ΔD| ≤ ΔD_max` lies in `[D_obs - tσ - ΔD_max, D_obs + tσ + ΔD_max]`. -/
+theorem thm2B_additive_box (Dobs Dbase ΔD ΔDmax t σ : ℝ) (hΔ : |ΔD| ≤ ΔDmax)
+    (hfit : |Dobs - (Dbase + ΔD)| ≤ t * σ) :
+    Dbase ∈ Set.Icc (Dobs - t * σ - ΔDmax) (Dobs + t * σ + ΔDmax) := by
+  sorry
+
+/-! ## Theorem 3A -/
+
+/-- Display (7): `Ein(τ) = ln τ + γ + E₁(τ)` for `τ > 0`. -/
+theorem eq7_ein_identity (τ : ℝ) (hτ : 0 < τ) :
+    ein τ = Real.log τ + Real.eulerMascheroniConstant + expIntE1 τ := by
+  sorry
+
+/-- Display (7): for an isothermal annulus, with chord optical depth `τ₀ e^{-(z-R)/H}` above the deck
+at `R`, `∫_R^∞ (1 - e^{-τ(z)}) dz = H Ein(τ₀)`. -/
+theorem eq7_isothermal (H τ0 R : ℝ) (hH : 0 < H) (hτ0 : 0 < τ0) :
+    IntegrableOn (fun z => 1 - Real.exp (-(τ0 * Real.exp (-(z - R) / H)))) (Set.Ioi R) ∧
+      ∫ z in Set.Ioi R, (1 - Real.exp (-(τ0 * Real.exp (-(z - R) / H)))) = H * ein τ0 := by
+  sorry
+
+/-- Theorem 3A(1): the equation `e^{τ} = 1 + e^{γ} τ` has exactly one positive root `τ*`. -/
+theorem thm3A_root_unique : ∃! τ : ℝ, IsKneeRoot τ := by
+  sorry
+
+/-- Theorem 3A(1): `h ≥ 0` on `[0, ∞)`, `h(0) = 0`, `h(τ) → 0` as `τ → ∞`, the unique global maximum
+of `h` on `[0, ∞)` is at `τ*`, and its value is `Δ_knee = τ* - Ein(τ*)` (display (9)). -/
+theorem thm3A_kneeGap (τs : ℝ) (hτs : IsKneeRoot τs) :
+    kneeGap 0 = 0 ∧ Tendsto kneeGap atTop (𝓝 0) ∧ (∀ τ, 0 ≤ τ → 0 ≤ kneeGap τ) ∧
+      (∀ τ, 0 ≤ τ → τ ≠ τs → kneeGap τ < kneeGap τs) ∧ kneeGap τs = τs - ein τs := by
+  sorry
+
+/-- Display (8): `w = -τ* - e^{-γ}` is the value of the lower Lambert branch `W₋₁` at
+`-e^{-γ} e^{-e^{-γ}}`: `w < -1`, `w e^{w} = -e^{-γ} e^{-e^{-γ}}`, and `w` is the only solution `≤ -1`. -/
+theorem thm3A_lambertW (τs : ℝ) (hτs : IsKneeRoot τs) :
+    -τs - Real.exp (-Real.eulerMascheroniConstant) < -1 ∧
+      (-τs - Real.exp (-Real.eulerMascheroniConstant)) *
+          Real.exp (-τs - Real.exp (-Real.eulerMascheroniConstant)) =
+        -Real.exp (-Real.eulerMascheroniConstant) *
+          Real.exp (-Real.exp (-Real.eulerMascheroniConstant)) ∧
+      ∀ w : ℝ, w ≤ -1 →
+        w * Real.exp w = -Real.exp (-Real.eulerMascheroniConstant) *
+          Real.exp (-Real.exp (-Real.eulerMascheroniConstant)) →
+        w = -τs - Real.exp (-Real.eulerMascheroniConstant) := by
+  sorry
+
+/-- Displays (8)–(10), decimals: `τ* ≈ 1.061413995278498`, `Δ_knee ≈ 0.226485529999771`,
+`e^{-Δ_knee} ≈ 0.797330879607525` and the centered half-width `Δ_knee/2 ≈ 0.1132427650`, each rounded
+to the printed digits. -/
+theorem thm3A_digits (τs : ℝ) (hτs : IsKneeRoot τs) :
+    (1.0614139952784975 : ℝ) ≤ τs ∧ τs < 1.0614139952784985 ∧
+      (0.2264855299997705 : ℝ) ≤ τs - ein τs ∧ τs - ein τs < 0.2264855299997715 ∧
+      (0.7973308796075245 : ℝ) ≤ Real.exp (-(τs - ein τs)) ∧
+        Real.exp (-(τs - ein τs)) < 0.7973308796075255 ∧
+      (0.11324276495 : ℝ) ≤ (τs - ein τs) / 2 ∧ (τs - ein τs) / 2 < 0.11324276505 := by
+  sorry
+
+/-- Theorem 3A(1): the outward-rounded lower factor `0.7973308796 < e^{-Δ_knee}`. -/
+theorem thm3A_lower_factor (τs : ℝ) (hτs : IsKneeRoot τs) :
+    (0.7973308796 : ℝ) < Real.exp (-(τs - ein τs)) := by
+  sorry
+
+/-- Display (10): the closed slab. For `κ > 0` and `τ_lift ≥ 0`, the lifted cloud deck
+`κ Φ(τ_lift/κ)` (the value of `α_{m(i)} y_i^raw(h)` under the model) satisfies
+`e^{-Δ_knee}(κ + e^{γ} τ_lift) ≤ κ Φ(τ_lift/κ) ≤ κ + e^{γ} τ_lift`, with equality on the left at
+`τ_lift = κ τ*`. -/
+theorem thm3A_slab (τs : ℝ) (hτs : IsKneeRoot τs) (κ τl : ℝ) (hκ : 0 < κ) (hτl : 0 ≤ τl) :
+    Real.exp (-(τs - ein τs)) * (κ + Real.exp Real.eulerMascheroniConstant * τl) ≤
+        κ * phi (τl / κ) ∧
+      κ * phi (τl / κ) ≤ κ + Real.exp Real.eulerMascheroniConstant * τl ∧
+      Real.exp (-(τs - ein τs)) * (κ + Real.exp Real.eulerMascheroniConstant * (κ * τs)) =
+        κ * phi (κ * τs / κ) := by
+  sorry
+
+/-- Display (11): `Φ'(τ) = Φ(τ)(1 - e^{-τ})/τ > 0` and
+`Φ''(τ) = Φ(τ) e^{-τ} τ^{-2} (τ - 1 + e^{-τ}) > 0` for `τ > 0`. -/
+theorem thm3A_phi_deriv (τ : ℝ) (hτ : 0 < τ) :
+    HasDerivAt phi (phi τ * ((1 - Real.exp (-τ)) / τ)) τ ∧
+      0 < phi τ * ((1 - Real.exp (-τ)) / τ) ∧
+      HasDerivAt (deriv phi) (phi τ * Real.exp (-τ) / τ ^ 2 * (τ - 1 + Real.exp (-τ))) τ ∧
+      0 < phi τ * Real.exp (-τ) / τ ^ 2 * (τ - 1 + Real.exp (-τ)) := by
+  sorry
+
+/-- Theorem 3A(2): `Φ` is strictly increasing and strictly convex on `(0, ∞)`. -/
+theorem thm3A_phi_strict : StrictMonoOn phi (Set.Ioi 0) ∧ StrictConvexOn ℝ (Set.Ioi 0) phi := by
+  sorry
+
+/-- Theorem 3A(2): at `u = 0` the slope `phiSlope 0 = 1` is the derivative of `Φ`. -/
+theorem thm3A_phi_slope_zero : HasDerivAt phi (phiSlope 0) 0 := by
+  sorry
+
+/-- Theorem 3A(2): the perspective `κ Φ(τ_lift/κ)` is the supremum over `u ≥ 0` of the tangent
+values `(Φ(u) - u Φ'(u)) κ + Φ'(u) τ_lift`, attained; each tangent value lies strictly below it away
+from the contact point `u = τ_lift/κ`. -/
+theorem thm3A_perspective (κ τl : ℝ) (hκ : 0 < κ) (hτl : 0 ≤ τl) :
+    IsGreatest {v | ∃ u : ℝ, 0 ≤ u ∧ v = (phi u - u * phiSlope u) * κ + phiSlope u * τl}
+        (κ * phi (τl / κ)) ∧
+      ∀ u : ℝ, 0 ≤ u → u ≠ τl / κ →
+        (phi u - u * phiSlope u) * κ + phiSlope u * τl < κ * phi (τl / κ) := by
+  sorry
+
+/-! ## Theorem 3B -/
+
+/-- Theorem 3B(1), display (12): if `τ` decreases strictly from `τ_bot = τ(R_bot)` to `0` and
+`H_τ,min ≤ H_τ(z) ≤ H_τ,max` for `z ≥ R_bot`, then
+`H_τ,min Ein(τ_bot) ≤ ∫_{R_bot}^∞ (1 - e^{-τ(z)}) dz ≤ H_τ,max Ein(τ_bot)`. -/
+theorem thm3B1_nonisothermal (τ : ℝ → ℝ) (Rbot Hmin Hmax : ℝ)
+    (hdiff : ∀ z, Rbot ≤ z → DifferentiableAt ℝ τ z) (hpos : ∀ z, Rbot ≤ z → 0 < τ z)
+    (hanti : StrictAntiOn τ (Set.Ici Rbot)) (hlim : Tendsto τ atTop (𝓝 0)) (hHmin : 0 < Hmin)
+    (hH : ∀ z, Rbot ≤ z → Hmin ≤ opticalScaleHeight τ z ∧ opticalScaleHeight τ z ≤ Hmax) :
+    IntegrableOn (fun z => 1 - Real.exp (-τ z)) (Set.Ioi Rbot) ∧
+      Hmin * ein (τ Rbot) ≤ ∫ z in Set.Ioi Rbot, (1 - Real.exp (-τ z)) ∧
+      ∫ z in Set.Ioi Rbot, (1 - Real.exp (-τ z)) ≤ Hmax * ein (τ Rbot) := by
+  sorry
+
+/-- Theorem 3B(2), display (13), finite `M`: for weights `w ≥ 0` summing to `1` and `τ_ℓ > 0`,
+`Ein(∏ τ_ℓ^{w_ℓ}) ≤ ∑ w_ℓ Ein(τ_ℓ) ≤ Ein(∑ w_ℓ τ_ℓ)`. -/
+theorem thm3B2_sandwich {M : ℕ} (w τ : Fin M → ℝ) (hw : ∀ ℓ, 0 ≤ w ℓ) (hw1 : ∑ ℓ, w ℓ = 1)
+    (hτ : ∀ ℓ, 0 < τ ℓ) :
+    ein (∏ ℓ, τ ℓ ^ w ℓ) ≤ ∑ ℓ, w ℓ * ein (τ ℓ) ∧
+      ∑ ℓ, w ℓ * ein (τ ℓ) ≤ ein (∑ ℓ, w ℓ * τ ℓ) := by
+  sorry
+
+/-- Theorem 3B(2), lifted space, finite `M`: with `R_ℓ = R_bot + H Ein(τ_ℓ)` and
+`R_arith = ∑ w_ℓ R_ℓ`, `exp((R_arith - R_bot)/H) = ∏ Φ(τ_ℓ)^{w_ℓ} ≤ ∑ w_ℓ Φ(τ_ℓ) ≤ 1 + e^{γ} ∑ w_ℓ τ_ℓ`. -/
+theorem thm3B2_lifted {M : ℕ} (w τ : Fin M → ℝ) (hw : ∀ ℓ, 0 ≤ w ℓ) (hw1 : ∑ ℓ, w ℓ = 1)
+    (hτ : ∀ ℓ, 0 < τ ℓ) (Rbot H : ℝ) (hH : 0 < H) :
+    Real.exp ((∑ ℓ, w ℓ * (Rbot + H * ein (τ ℓ)) - Rbot) / H) = ∏ ℓ, phi (τ ℓ) ^ w ℓ ∧
+      ∏ ℓ, phi (τ ℓ) ^ w ℓ ≤ ∑ ℓ, w ℓ * phi (τ ℓ) ∧
+      ∑ ℓ, w ℓ * phi (τ ℓ) ≤ 1 + Real.exp Real.eulerMascheroniConstant * ∑ ℓ, w ℓ * τ ℓ := by
+  sorry
+
+/-- Theorem 3B(2), finite `M`: with `R_ℓ = R_bot + H Ein(τ_ℓ)`, `R_bot > 0`:
+`R_arith ≤ R_RMS ≤ R_arith + Var_w(ΔR_ℓ)/(2 R_bot)` (the printed `O(Var_w(ΔR_ℓ)/R_bot)` with the
+constant `1/2`), the lower bound of (13) carries over to `D_eff = R_⋆^{-2} ∑ w_ℓ R_ℓ²`, and the upper
+bound of (13) holds for `R_RMS` up to the same variance correction. -/
+theorem thm3B2_rms {M : ℕ} (w τ : Fin M → ℝ) (hw : ∀ ℓ, 0 ≤ w ℓ) (hw1 : ∑ ℓ, w ℓ = 1)
+    (hτ : ∀ ℓ, 0 < τ ℓ) (Rbot H Rstar : ℝ) (hRbot : 0 < Rbot) (hH : 0 < H) (hRstar : 0 < Rstar) :
+    ∑ ℓ, w ℓ * (Rbot + H * ein (τ ℓ)) ≤ Real.sqrt (∑ ℓ, w ℓ * (Rbot + H * ein (τ ℓ)) ^ 2) ∧
+      Real.sqrt (∑ ℓ, w ℓ * (Rbot + H * ein (τ ℓ)) ^ 2) ≤
+        ∑ ℓ, w ℓ * (Rbot + H * ein (τ ℓ)) +
+          (∑ ℓ, w ℓ * (H * ein (τ ℓ)) ^ 2 - (∑ ℓ, w ℓ * (H * ein (τ ℓ))) ^ 2) / (2 * Rbot) ∧
+      (Rbot + H * ein (∏ ℓ, τ ℓ ^ w ℓ)) ^ 2 / Rstar ^ 2 ≤
+        (∑ ℓ, w ℓ * (Rbot + H * ein (τ ℓ)) ^ 2) / Rstar ^ 2 ∧
+      Real.sqrt (∑ ℓ, w ℓ * (Rbot + H * ein (τ ℓ)) ^ 2) ≤
+        Rbot + H * ein (∑ ℓ, w ℓ * τ ℓ) +
+          (∑ ℓ, w ℓ * (H * ein (τ ℓ)) ^ 2 - (∑ ℓ, w ℓ * (H * ein (τ ℓ))) ^ 2) / (2 * Rbot) := by
+  sorry
+
+/-- Theorem 3B(2), continuous limit `M = ∞`, with the expectations finite: for a probability measure
+and `τ > 0` with `E τ` and `E |ln τ|` finite, `Ein(exp E[ln τ]) ≤ E[Ein τ] ≤ Ein(E τ)` and
+`exp(E[Ein τ]) ≤ E[Φ(τ)] ≤ 1 + e^{γ} E τ`. -/
+theorem thm3B2_measure {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
+    (τ : Ω → ℝ) (hτm : Measurable τ) (hτ : ∀ ω, 0 < τ ω) (hint : Integrable τ P)
+    (hlog : Integrable (fun ω => Real.log (τ ω)) P) :
+    ein (Real.exp (∫ ω, Real.log (τ ω) ∂P)) ≤ ∫ ω, ein (τ ω) ∂P ∧
+      ∫ ω, ein (τ ω) ∂P ≤ ein (∫ ω, τ ω ∂P) ∧
+      Real.exp (∫ ω, ein (τ ω) ∂P) ≤ ∫ ω, phi (τ ω) ∂P ∧
+      ∫ ω, phi (τ ω) ∂P ≤ 1 + Real.exp Real.eulerMascheroniConstant * ∫ ω, τ ω ∂P := by
+  sorry
+
+/-! ## Theorem 3C -/
+
+/-- Theorem 3C, first case: `D⁺ < 0` gives an empty intersection with `[0, ∞)`, `D⁺ = 0` gives `{0}`,
+and `D⁺ ≤ 0` leaves no positive depth in the box. -/
+theorem thm3C_sign (Dminus Dplus : ℝ) :
+    (Dplus < 0 → Set.Icc Dminus Dplus ∩ Set.Ici 0 = ∅) ∧
+      (Dplus = 0 → Dminus ≤ 0 → Set.Icc Dminus Dplus ∩ Set.Ici 0 = {0}) ∧
+      (Dplus ≤ 0 → ∀ D ∈ Set.Icc Dminus Dplus, ¬ 0 < D) := by
+  sorry
+
+/-- Theorem 3C, second case: `D ↦ exp((√D - r̄)/h)` is strictly increasing on `[0, ∞)`, and a depth
+`D ≥ 0` lies in `[max(D⁻, 0), D⁺]` if and only if its lifted value lies in `[e^{e⁻}, e^{e⁺}]`; when
+`D⁻ ≤ 0`, the closed box contains `(0, D⁺]`. -/
+theorem thm3C_lift (h rbar Dminus Dplus : ℝ) (hh : 0 < h) (hDp : 0 < Dplus) :
+    StrictMonoOn (fun D : ℝ => Real.exp ((Real.sqrt D - rbar) / h)) (Set.Ici 0) ∧
+      (∀ D, 0 ≤ D → (D ∈ Set.Icc (max Dminus 0) Dplus ↔
+        Real.exp ((Real.sqrt D - rbar) / h) ∈
+          Set.Icc (Real.exp ((Real.sqrt (max Dminus 0) - rbar) / h))
+            (Real.exp ((Real.sqrt Dplus - rbar) / h)))) ∧
+      (Dminus ≤ 0 → Set.Ioc 0 Dplus ⊆ Set.Icc (max Dminus 0) Dplus) := by
+  sorry
+
+/-- Theorem 3C: a depth in `[max(D⁻, 0), D⁺]` whose lifted value lies in the slab
+`c k ≤ exp((√D - r̄)/h) ≤ k` (`k = (K c)_i`, `c = e^{-Δ_knee}` or a smaller positive factor) gives the
+slab constraints `e^{e⁻} ≤ k ≤ e^{e⁺}/c`. -/
+theorem thm3C_slab_necessary (h rbar Dminus Dplus D k cl : ℝ) (hh : 0 < h) (hcl : 0 < cl)
+    (hD0 : 0 ≤ D) (hD : D ∈ Set.Icc (max Dminus 0) Dplus)
+    (hslab : cl * k ≤ Real.exp ((Real.sqrt D - rbar) / h) ∧
+      Real.exp ((Real.sqrt D - rbar) / h) ≤ k) :
+    Real.exp ((Real.sqrt (max Dminus 0) - rbar) / h) ≤ k ∧
+      k ≤ Real.exp ((Real.sqrt Dplus - rbar) / h) / cl := by
+  sorry
+
+/-- Theorem 3C, display (14b): for any column shifts `s` and row levels `r^lo`, the equilibrated
+system in `c̃ = e^{s} c ≥ 0` is the slab system `e^{e⁻_i} ≤ (K c)_i`, `c (K c)_i ≤ e^{e⁺_i}`. -/
+theorem thm3C_equilibration (K : Fin N → Fin Q → ℝ) (hK : ∀ i j, 0 ≤ K i j)
+    (eplus eminus rlo : Fin N → ℝ) (s : Fin Q → ℝ) (cl : ℝ) (hcl : 0 < cl) (c : Fin Q → ℝ)
+    (hc : ∀ j, 0 ≤ c j) :
+    (∀ i, cl * ∑ j, eqMatHi K eplus s i j * (Real.exp (s j) * c j) ≤ 1 ∧
+        -(∑ j, eqMatLo K rlo s i j * (Real.exp (s j) * c j)) ≤ -Real.exp (eminus i - rlo i)) ↔
+      ∀ i, Real.exp (eminus i) ≤ ∑ j, K i j * c j ∧ cl * ∑ j, K i j * c j ≤ Real.exp (eplus i) := by
+  sorry
+
+/-- Theorem 3C, display (14): with `s_j ≥ ln K_{ij} - e⁺_i` and `r^lo_i ≥ max(e⁻_i, ln K_{ij} - s_j)`
+over the positive entries (the printed maxima are such choices), the entries of `M̃^hi` and `M̃^lo`
+lie in `[0, 1]` and the right-hand sides `-exp(e⁻_i - r^lo_i)` lie in `[-1, 0]`. -/
+theorem thm3C_equilibration_bounds (K : Fin N → Fin Q → ℝ) (hK : ∀ i j, 0 ≤ K i j)
+    (eplus eminus rlo : Fin N → ℝ) (s : Fin Q → ℝ)
+    (hs : ∀ i j, 0 < K i j → Real.log (K i j) - eplus i ≤ s j) (hr : ∀ i, eminus i ≤ rlo i)
+    (hr' : ∀ i j, 0 < K i j → Real.log (K i j) - s j ≤ rlo i) :
+    (∀ i j, eqMatHi K eplus s i j ∈ Set.Icc (0 : ℝ) 1) ∧
+      (∀ i j, eqMatLo K rlo s i j ∈ Set.Icc (0 : ℝ) 1) ∧
+      ∀ i, -Real.exp (eminus i - rlo i) ∈ Set.Icc (-1 : ℝ) 0 := by
+  sorry
+
+/-- Theorem 3C, display (14): when every column of `K ≥ 0` has a positive entry, the printed column
+shifts `s_j = max_{i : K_{ij} > 0} (ln K_{ij} - e⁺_i)` and row levels
+`r^lo_i = max(e⁻_i, max_{j : K_{ij} > 0} (ln K_{ij} - s_j))` exist and meet the conditions of
+`thm3C_equilibration_bounds`. -/
+theorem thm3C_printed_shifts (K : Fin N → Fin Q → ℝ) (eplus eminus : Fin N → ℝ)
+    (hcol : ∀ j, ∃ i, 0 < K i j) :
+    ∃ s : Fin Q → ℝ, (∀ i j, 0 < K i j → Real.log (K i j) - eplus i ≤ s j) ∧
+      (∀ j, ∃ i, 0 < K i j ∧ s j = Real.log (K i j) - eplus i) ∧
+      ∃ rlo : Fin N → ℝ, (∀ i, eminus i ≤ rlo i) ∧
+        (∀ i j, 0 < K i j → Real.log (K i j) - s j ≤ rlo i) ∧
+        ∀ i, rlo i = eminus i ∨ ∃ j, 0 < K i j ∧ rlo i = Real.log (K i j) - s j := by
+  sorry
+
+/-- Theorem 3C: a dual witness `u, v ≥ 0` with `c Kᵀ u ≥ Kᵀ v` columnwise and
+`∑ u_i e^{e⁺_i} < ∑ v_i e^{e⁻_i}` proves that the slab system has no solution `c ≥ 0`. -/
+theorem thm3C_slab_farkas (K : Fin N → Fin Q → ℝ) (eplus eminus : Fin N → ℝ) (cl : ℝ)
+    (u v : Fin N → ℝ) (hu : ∀ i, 0 ≤ u i) (hv : ∀ i, 0 ≤ v i)
+    (hcol : ∀ j, ∑ i, K i j * v i ≤ cl * ∑ i, K i j * u i)
+    (hgap : ∑ i, u i * Real.exp (eplus i) < ∑ i, v i * Real.exp (eminus i)) :
+    ¬ ∃ c : Fin Q → ℝ, (∀ j, 0 ≤ c j) ∧
+        ∀ i, Real.exp (eminus i) ≤ ∑ j, K i j * c j ∧ cl * ∑ j, K i j * c j ≤ Real.exp (eplus i) := by
+  sorry
+
+/-! ## Theorem 4 -/
+
+/-- Theorem 4: for `μ₀` in a convex cone `𝒦`, `dist(μ₀ + ε, 𝒦) ≤ dist(ε, 𝒦)`. -/
+theorem thm4_cone_shift {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (K : ConvexCone ℝ E) (μ0 ε : E) (hμ0 : μ0 ∈ K) :
+    Metric.infDist (μ0 + ε) (K : Set E) ≤ Metric.infDist ε (K : Set E) := by
+  sorry
+
+/-- Theorem 4: for any `A` with `A Aᵀ = R` (such as `R^{1/2}`), `z ↦ dist(A z, 𝒦)` is
+`√λ_max(R)`-Lipschitz. -/
+theorem thm4_lipschitz {N : ℕ} [NeZero N] (R A : Matrix (Fin N) (Fin N) ℝ) (hR : R.IsHermitian)
+    (hA : A * A.transpose = R) (K : Set (EuclideanSpace ℝ (Fin N))) :
+    LipschitzWith (Real.toNNReal (Real.sqrt (lambdaMax hR)))
+      (fun z : EuclideanSpace ℝ (Fin N) => Metric.infDist (Matrix.toEuclideanLin A z) K) := by
+  sorry
+
+/-- Theorem 4, display (15), given the Borell–TIS inequality: for `ε = A z` with `A Aᵀ = R`,
+`R` positive definite, `z` standard Gaussian, and `μ₀` in the convex cone `𝒦`,
+`P(dist(μ₀ + ε, 𝒦) ≥ E[dist(ε, 𝒦)] + t) ≤ exp(-t²/(2 λ_max(R)))`. -/
+theorem thm4_concentration {N : ℕ} [NeZero N] (hBTIS : BorellTIS N)
+    (R A : Matrix (Fin N) (Fin N) ℝ) (hR : R.IsHermitian) (hRpd : R.PosDef)
+    (hA : A * A.transpose = R)
+    (K : ConvexCone ℝ (EuclideanSpace ℝ (Fin N))) (μ0 : EuclideanSpace ℝ (Fin N)) (hμ0 : μ0 ∈ K)
+    (t : ℝ) (ht : 0 ≤ t) :
+    (stdGaussian (EuclideanSpace ℝ (Fin N))).real
+        {z | (∫ x, Metric.infDist (Matrix.toEuclideanLin A x) (K : Set (EuclideanSpace ℝ (Fin N)))
+              ∂stdGaussian (EuclideanSpace ℝ (Fin N))) + t ≤
+            Metric.infDist (μ0 + Matrix.toEuclideanLin A z) (K : Set (EuclideanSpace ℝ (Fin N)))} ≤
+      Real.exp (-t ^ 2 / (2 * lambdaMax hR)) := by
+  sorry
+
+/-- Theorem 4, i.i.d. case: for a nonempty convex cone `𝒦` and standard Gaussian `ε` in `ℝ^N`,
+`E[dist(ε, 𝒦)] ≤ √N`. -/
+theorem thm4_iid_mean {N : ℕ} (K : ConvexCone ℝ (EuclideanSpace ℝ (Fin N)))
+    (hK : (K : Set (EuclideanSpace ℝ (Fin N))).Nonempty) :
+    ∫ z, Metric.infDist z (K : Set (EuclideanSpace ℝ (Fin N))) ∂stdGaussian (EuclideanSpace ℝ (Fin N))
+      ≤ Real.sqrt N := by
+  sorry
+
+/-- Theorem 4, AR(1) case: every eigenvalue of `R_{ij} = ρ^{|i-j|}` with `0 ≤ ρ < 1` is at most
+`(1 + ρ)/(1 - ρ)`. -/
+theorem thm4_ar1_eigenvalue (N : ℕ) (ρ : ℝ) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) (μ : ℝ)
+    (hμ : Module.End.HasEigenvalue (Matrix.toLin' (ar1 N ρ)) μ) : μ ≤ (1 + ρ) / (1 - ρ) := by
+  sorry
+
+/-- Theorem 4, AR(1) case: `√λ_max(R) ≤ √((1 + ρ)/(1 - ρ))`. -/
+theorem thm4_ar1 (N : ℕ) [NeZero N] (ρ : ℝ) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1)
+    (hR : (ar1 N ρ).IsHermitian) :
+    Real.sqrt (lambdaMax hR) ≤ Real.sqrt ((1 + ρ) / (1 - ρ)) := by
+  sorry
+
+/-- The numbers of Theorem 4 and Section 5.3: `t = 5` gives `e^{-12.5} ≈ 3.73 × 10⁻⁶`;
+`ρ = 0.25` gives `(1+ρ)/(1-ρ) = 5/3` and `√(5/3) ≈ 1.291`; the reference lines
+`√114 + 5 ≈ 15.68` and `√114 + 5√(5/3) ≈ 17.13`. -/
+theorem thm4_numbers :
+    -(5 : ℝ) ^ 2 / (2 * 1) = -12.5 ∧
+      (3.725e-6 : ℝ) ≤ Real.exp (-12.5) ∧ Real.exp (-12.5) < 3.735e-6 ∧
+      (1 + (0.25 : ℝ)) / (1 - 0.25) = 5 / 3 ∧
+      (1.2905 : ℝ) ≤ Real.sqrt (5 / 3) ∧ Real.sqrt (5 / 3) < 1.2915 ∧
+      (15.675 : ℝ) ≤ Real.sqrt 114 + 5 ∧ Real.sqrt 114 + 5 < 15.685 ∧
+      (17.125 : ℝ) ≤ Real.sqrt 114 + 5 * Real.sqrt (5 / 3) ∧
+        Real.sqrt 114 + 5 * Real.sqrt (5 / 3) < 17.135 := by
+  sorry
+
+end JwstCone

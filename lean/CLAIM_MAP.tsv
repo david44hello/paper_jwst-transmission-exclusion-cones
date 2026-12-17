@@ -1,0 +1,52 @@
+paper_claim	paper_lines	lean_declaration	scope_class	scope_notes
+Display (1), containment reformulation	38-41	JwstCone.eq1_containment_iff	PROVED	0 <= mu_occ <= mu_out with 1'mu_out = 1 is display (1) for (mu_occ, mu_out - mu_occ).
+Display (1), one-bin brightness example	42	JwstCone.eq1_brightness_example	PROVED	Depth 4/13 for I = (1, 4); 0.10 after per-column normalization.
+Displays (3a)-(3b), Charnes-Cooper cross-multiplication	48-50	JwstCone.thm1_charnes_cooper	PROVED	
+Remark on L2 TLSE loss, non-convex example	53	JwstCone.remark_L2_nonconvex	PROVED	Model depth 1/(2+x), second derivative (-2-4x)/(2+x)^4 < 0 on [0,1], not convex.
+Theorem 1(1), feasibility and lower bound	57-60; 64	JwstCone.thm1_feasible	PROVED	Also: the minimum s*(t) is attained.
+Theorem 1(1), strong duality, zero gap	60; 64	JwstCone.thm1_strong_duality	PROVED	The dual is written out in Defs (SlackDualFeasible). The linear-programming duality theorem is proved in Lean (lpStrongDuality).
+Theorem 1(2), within t sigma iff s*(t) = 0	61	JwstCone.thm1_within_iff	PROVED	
+Theorem 1(2), t*_TLSE attained; s*(t) = 0 exactly for t >= t*	61; 64	JwstCone.thm1_tStar_attained	PROVED	
+Theorem 1(3), Farkas certificate	62; 64	JwstCone.thm1_farkas	PROVED	Stated over the reals; exact rational inputs are a special case. The conversion of solver output is not formalized.
+Theorem 2A, coefficient gauge	78-82	JwstCone.thm2A_gauge	PROVED	Display (4) with molecular, Mie and deck columns as one nonnegative matrix.
+Theorem 2B, offset lifting	90-94	JwstCone.thm2B_lifting	PROVED	Channel 0 is the reference; allowed marks the kept columns.
+Section 3.2, outer additive-depth box	96	JwstCone.thm2B_additive_box	PROVED	
+Display (7), Ein = ln + gamma + E1	20; 105	JwstCone.eq7_ein_identity	PROVED	
+Display (7), isothermal chord integral	104-105	JwstCone.eq7_isothermal	PROVED	Chord optical depth tau0 exp(-(z-R)/H) above the deck.
+Theorem 3A(1), unique positive root	109	JwstCone.thm3A_root_unique	PROVED	
+Theorem 3A(1), knee gap h: sign, limits, unique maximum, value	109-112	JwstCone.thm3A_kneeGap	PROVED	
+Display (8), lower Lambert branch	110; 120	JwstCone.thm3A_lambertW	PROVED	w = -tau* - e^-gamma is the unique solution <= -1 of w e^w = -e^-gamma e^-e^-gamma.
+Displays (8)-(10), decimals	110-115	JwstCone.thm3A_digits	PROVED	Printed decimals are rounded to the printed digits. The decimal bracket of Euler's constant is proved in Lean (gamma_enclosure).
+Theorem 3A(1), outward-rounded lower factor 0.7973308796	115	JwstCone.thm3A_lower_factor	PROVED	
+Display (10), closed conic slab	113-114	JwstCone.thm3A_slab	PROVED	Stated for the lifted value kappa Phi(tau_lift/kappa).
+Display (11), derivatives of Phi	116-117	JwstCone.thm3A_phi_deriv	PROVED	
+Theorem 3A(2), strict monotonicity and convexity	116	JwstCone.thm3A_phi_strict	PROVED	
+Theorem 3A(2), slope at u = 0	118	JwstCone.thm3A_phi_slope_zero	PROVED	The tangent family includes u = 0 with slope 1.
+Theorem 3A(2), perspective and tangent grid	118	JwstCone.thm3A_perspective	PROVED	
+Theorem 3B(1), display (12)	125-127; 132-134	JwstCone.thm3B1_nonisothermal	PROVED	
+Theorem 3B(2), display (13), finite M	128-129	JwstCone.thm3B2_sandwich	PROVED	
+Theorem 3B(2), lifted space, finite M	130	JwstCone.thm3B2_lifted	PROVED	
+Theorem 3B(2), R_arith <= R_RMS, variance correction, D_eff	128; 130	JwstCone.thm3B2_rms	PROVED	The printed O(Var/R_bot) is proved with constant 1/2.
+Theorem 3B(2), continuous limit M = infinity	128-130	JwstCone.thm3B2_measure	NOT-PROVED-YET	The printed hypotheses do not make E tau and E|ln tau| finite; the Lean row assumes both finite. A general integral form of the R_RMS bound is proved as a Lean-only helper (rms_integral); its application to the M = infinity sectors is not stated as a row.
+Theorem 3C, depth-sign test	139	JwstCone.thm3C_sign	PROVED	
+Theorem 3C, monotone interval lifting	140	JwstCone.thm3C_lift	PROVED	Membership equivalence for D >= 0.
+Theorem 3C, slab constraints from the lifted box	140	JwstCone.thm3C_slab_necessary	PROVED	Any factor 0 < c <= e^-Delta, including the outward-rounded one.
+Theorem 3C, display (14b) equivalence	140-143	JwstCone.thm3C_equilibration	PROVED	For any column shifts and row levels.
+Theorem 3C, display (14) entry bounds	140-143	JwstCone.thm3C_equilibration_bounds	PROVED	
+Theorem 3C, printed shifts exist	140-142	JwstCone.thm3C_printed_shifts	PROVED	
+Theorem 3C, dual infeasibility witness	144	JwstCone.thm3C_slab_farkas	PROVED	Directed-rounding arithmetic of the code is not formalized.
+Theorem 4, cone shift	146	JwstCone.thm4_cone_shift	PROVED	
+Theorem 4, Lipschitz constant sqrt(lambda_max)	146	JwstCone.thm4_lipschitz	PROVED	For any A with A A' = R.
+Theorem 4, display (15)	146-147	JwstCone.thm4_concentration	PROVED-GIVEN	Given the Borell-TIS inequality for a standard Gaussian vector (hypothesis hBTIS : BorellTIS N).
+Theorem 4, i.i.d. mean bound sqrt(N)	148	JwstCone.thm4_iid_mean	PROVED	
+Theorem 4, AR(1) eigenvalue bound	148	JwstCone.thm4_ar1_eigenvalue	PROVED	
+Theorem 4, AR(1) sqrt(lambda_max) bound	148	JwstCone.thm4_ar1	PROVED	
+Theorem 4 and Section 5.3, numbers	148; 183	JwstCone.thm4_numbers	PROVED	e^-12.5, 5/3, sqrt(5/3), and the two reference lines.
+Theorem 4, ~4.48 sigma one-sided Gaussian tail	148		NOT-FORMALIZED	Numerical equivalence remark; rests on Gaussian tail numerics; not formalized here.
+Remark on nested-cone sqrt(Delta chi2)	150		NOT-FORMALIZED	Rests on Self & Liang (1987), asymptotic likelihood-ratio theory; not formalized here.
+Display (2) scope caveats; raw flux deficit of a limb-darkened star	46		NOT-COUNTED	Modeling scope remarks and an approximate physical statement ('roughly').
+Distance-dilution scalar beta keeps linearity	51		NOT-COUNTED	Remark on the form of an optional constraint; no theorem uses it.
+Physical scope of Theorem 2A; non-isothermal H_tau remarks	84; 127		NOT-COUNTED	Physical modeling remarks.
+Verifier and solver outputs after Theorems 1, 2B, 3A, 3C	66; 96; 120; 144		NOT-COUNTED	Run outputs (gaps, residuals, Phi''(500)).
+Sections 5-7, archival audit, simulations, observing design	154-274		NOT-COUNTED	Computer runs on data and their printed numbers.
+Section 8, discussion, open questions, conjecture	278-294		NOT-COUNTED	Limitations, open questions and a conjecture: no claim asserted.
