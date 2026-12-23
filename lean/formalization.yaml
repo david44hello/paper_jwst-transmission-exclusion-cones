@@ -1,0 +1,404 @@
+version: v0.4
+project:
+  name: >-
+    Certificates against all starspot mixtures, with a complete certificate for the JWST spectrum of
+    WASP-39b, and sharp bounds for cloudy transmission spectra
+  description: >-
+    Fifty compared statements give the content of Theorems 1, 2A, 2B, 3A, 3B, 3C and 4 of "Starspots
+    Alone Cannot Explain the JWST Spectrum of WASP-39b" and the certificate for WASP-39b in Appendix F.
+    The certificate (appendixF_wasp39b_certificate): the paper prints the brightness of 87 stellar
+    spectra in five wavelength bins, with five depths and five error bars. For all values that round to
+    the printed numbers, and for every shift of at most 150 ppm of the depths measured with the detector
+    NRS2, no mixture of the 87 spectra, with any hidden area between 0 and 1, stays within five error
+    bars in all five bins. Theorem 1: for a nonempty finite list of stellar spectra with positive
+    brightness, positive error bars, 0 < D0min <= D0max < 1 and t >= 0, the question whether some mixture
+    stays within t error bars becomes a linear program with a slack variable. The program is feasible, its
+    minimum is attained, and strong duality holds, with a proof of finite linear programming duality in
+    the library. A mixture fits exactly when the minimal slack is zero, the smallest such t is attained,
+    a positive minimal slack gives multipliers that exclude every mixture, and any such multipliers are a
+    proof of the exclusion. Theorems 2A and 2B: the exact symmetry of the isothermal log-opacity model,
+    and the equivalence of bounded radius offsets between detectors with a linear system. Theorem 3A: the
+    identity for Ein, the bounds 0 <= ln(1 + e^gamma tau) - Ein(tau) <= Delta_knee for tau >= 0 with the
+    unique maximum at the positive root of e^tau = 1 + e^gamma tau, proved digits, two linear bounds for
+    the lifted radius, and strict convexity of e^Ein with its tangent representation. Theorem 3B: bounds
+    for a varying optical-depth scale height, and for finitely many sectors or a probability distribution
+    around the limb. Theorem 3C: necessary linear conditions for a cloudy atmosphere, their rescaling to
+    entries in [0, 1], and certificates that exclude, for one fixed scale height h > 0, all models of the
+    stated form without radius offsets. Theorem 4: a shift by a point of a convex cone does not increase
+    the distance to the cone, and bounds for Gaussian noise.
+    No statement takes a result from outside as a hypothesis, and no axioms are added. The Gaussian
+    concentration inequality, on which display (15) rests, is proved in the library with files from the
+    public libraries PaperLib and Tau Ceti. Lean does not check how the printed numbers were obtained
+    from the JWST data and the stellar models.
+  authors: [Dave Goel]
+  license: Apache-2.0
+  responsible_maintainers: [Dave Goel]
+classification:
+  arxiv: [astro-ph.EP, math.OC, math.CA, math.PR]
+  msc2020: ["85A20", "85A25", "90C05", "62P35"]
+sources:
+- title: Starspots Alone Cannot Explain the JWST Spectrum of WASP-39b
+  authors: [Dave Goel]
+  id: 10.5281/zenodo.25326837
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25326837
+  relationship: formalizes
+  note: >-
+    Preprint, December 2026. The DOI is the concept DOI for all versions. The compared statements follow
+    version 3, the third edition: Theorems 1, 2A, 2B, 3A, 3B, 3C and 4, displays (1) to (15), the table of
+    five bins in Section 6.1 and the certificate in Appendix F.
+- title: The Brunn-Minkowski inequality in Gauss space
+  authors: [Christer Borell]
+  id: 10.1007/BF01425510
+  type: paper
+  location: https://doi.org/10.1007/BF01425510
+  relationship: background
+  note: >-
+    Inventiones Mathematicae 30 (1975), 207-216. With Tsirelson, Ibragimov and Sudakov (1976), the source
+    of the Gaussian concentration inequality that the paper uses for display (15): P(f >= E f + t) <=
+    exp(-t^2/(2 L^2)) for every L-Lipschitz f with L > 0, every t >= 0 and the standard Gaussian measure on
+    R^N. The library proves it (gaussian_concentration) by another route, the logarithmic Sobolev inequality.
+- title: Norms of Gaussian sample functions
+  authors: [B. S. Tsirelson, I. A. Ibragimov, V. N. Sudakov]
+  id: 10.1007/BFb0077482
+  type: paper
+  location: https://doi.org/10.1007/BFb0077482
+  relationship: background
+  note: >-
+    Proceedings of the Third Japan-USSR Symposium on Probability Theory, Lecture Notes in Mathematics 550
+    (1976), 20-41. Second source of the Gaussian concentration inequality, which the library proves.
+- title: Early Release Science of the exoplanet WASP-39b with JWST NIRSpec G395H
+  authors: [Lili Alderson, Hannah R. Wakeford, Munazza K. Alam]
+  id: 10.1038/s41586-022-05591-3
+  type: paper
+  location: https://doi.org/10.1038/s41586-022-05591-3
+  relationship: background
+  note: >-
+    Nature 614 (2023), 664-669, by Alderson, Wakeford, Alam and others. Source of the observed spectrum from
+    which the paper takes the five depths and error bars of the certificate. Lean uses the numbers printed in
+    the paper and does not check them against the archive.
+- title: The SPHINX M-dwarf Spectral Grid. I. Benchmarking New Model Atmospheres to Derive Fundamental M-Dwarf Properties
+  authors: [Aishwarya R. Iyer, Michael R. Line, Philip S. Muirhead, Jonathan J. Fortney, Ehsan Gharib-Nezhad]
+  id: 10.3847/1538-4357/acabc2
+  type: paper
+  location: https://doi.org/10.3847/1538-4357/acabc2
+  relationship: background
+  note: >-
+    ApJ 944 (2023), 41. Source of 22 of the 87 stellar spectra of the certificate. The other 65 are Kurucz
+    model intensities from the archive of Wakeford and Grant (2022), doi:10.5281/zenodo.7874921. Lean uses
+    the brightness values printed in the paper and does not check how they were obtained.
+- title: Programming with linear fractional functionals
+  authors: [A. Charnes, W. W. Cooper]
+  id: 10.1002/nav.3800090303
+  type: paper
+  location: https://doi.org/10.1002/nav.3800090303
+  relationship: background
+  note: >-
+    Naval Research Logistics Quarterly 9 (1962), 181-186. Background for the step from the quotient to the
+    linear inequalities (3a) and (3b), which thm1_charnes_cooper proves.
+- title: On the Lambert W function
+  authors: [R. M. Corless, G. H. Gonnet, D. E. G. Hare, D. J. Jeffrey, D. E. Knuth]
+  id: 10.1007/BF02124750
+  type: paper
+  location: https://doi.org/10.1007/BF02124750
+  relationship: background
+  note: >-
+    Advances in Computational Mathematics 5 (1996), 329-359. Background for the lower real branch in
+    display (8). The theorem thm3A_lambertW characterizes its value directly.
+- title: Rayleigh scattering in the transit spectrum of HD 189733b
+  authors: [A. Lecavelier des Etangs, F. Pont, A. Vidal-Madjar, D. Sing]
+  id: 10.1051/0004-6361:200809388
+  type: paper
+  location: https://doi.org/10.1051/0004-6361:200809388
+  relationship: background
+  note: >-
+    Astronomy & Astrophysics 481 (2008), L83-L86. Background for the isothermal transit geometry of
+    Theorems 2A to 3A.
+- title: 'The theory of transmission spectra revisited: a semi-analytical method for interpreting transmission spectra'
+  authors: [Kevin Heng, Daniel Kitzmann]
+  id: 10.1093/mnras/stx1453
+  type: paper
+  location: https://doi.org/10.1093/mnras/stx1453
+  relationship: background
+  note: >-
+    MNRAS 470 (2017), 2972-2981. Background for the formula with Ein in display (7), which
+    eq7_isothermal proves.
+related_formalizations:
+- id: https://github.com/david44hello/paper_jwst-transmission-exclusion-cones/tree/25e6c06c9ca833159d8f71caaf4cb8e2fe8f1765/lean
+  relationship: builds-on
+  note: >-
+    The Lean files published with version 3 of the same paper. This library has the same fifty theorems,
+    and some comments changed. Three statements ask here for one condition more, which the paper has too:
+    a nonzero denominator in thm2A_gauge, positive upper ends in thm3C_cloud_exclusion and a nonempty set
+    in thm4_lipschitz. thm4_concentration no longer takes the Gaussian concentration inequality as a
+    hypothesis, and the files for its proof are new. RegistryChallenge.lean and RegistrySolution.lean are
+    added for the registry.
+- id: https://github.com/google-deepmind/formal-papers/tree/bad099820035dac0f20e8ee86ef297a3174c1c3e
+  relationship: builds-on
+  note: >-
+    PaperLib by The Formal Papers Authors (Google DeepMind), Apache License 2.0. Its proof of the Gaussian
+    concentration inequality is used for display (15). Two files in JwstCone/External/PaperLib are
+    shortened copies, adapted to Lean 4.35.0.
+- id: https://github.com/TauCetiProject/TauCeti/tree/8da081f38942c3b2b4930ac863f772106d6ef9d8
+  relationship: builds-on
+  note: >-
+    Tau Ceti by the Tau Ceti contributors, Apache License 2.0. PaperLib builds on it. The 43 files in
+    JwstCone/External/TauCeti are shortened copies, adapted to Lean 4.35.0.
+status:
+  scope: >-
+    The fifty compared statements cover all seven theorems of the paper and the certificate of Appendix F.
+    None of them takes a result from outside as a hypothesis. The library and RegistrySolution.lean
+    contain no open proofs. RegistryChallenge.lean imports only Mathlib and holds the fifty statements
+    with open proofs, one for each compared theorem. The certificate is proved for the numbers printed in
+    the paper, including their rounding. Not formalized: how these numbers were obtained from the JWST
+    data and the stellar models, how the weights of the certificate were found, the bound of 6.1 error
+    bars without shifts, the conditions on the share of cool material, the second transit of WASP-39b,
+    WASP-107b, the remark in Appendix F on a common shift of all five depths, the search for t* by
+    bisection, the quality of a finite set of tangents, the solver, the computations with directed
+    rounding and the search over scale heights for Theorem 3C, the remarks in Section 2.1 on the scale of
+    a single spectrum and in Section 2.3, the remarks after Theorem 4 (the bound sqrt(N) for every
+    correlation matrix and the failure of the chi-square law for a comparison of two fits), the remarks on
+    the scope of the atmosphere model, all other data, fits, simulations and certificates of Sections 5 to
+    7 and Appendices A to D, and the discussion in Section 8. CLAIM_MAP.tsv lists the remarks without a
+    Lean statement.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+  - method: agent
+    models: [Claude, Gemini, ChatGPT]
+    tool_setup: "Written with the help of AI: Claude, Gemini and ChatGPT wrote the Lean files."
+fidelity:
+  divergences: >-
+    (1) The certificate is stated for five bins and for all real values within half a unit of the last
+    printed digit. The shift is one real number of absolute value at most 150 ppm, subtracted from the three
+    NRS2 depths. The hidden area may be any number from 0 to 1. The paper states it for D0 in (0, 1), which is
+    a special case. The weights belong to the proof and do not occur in the statement. (2) In Theorem 1, eq1_containment_iff
+    takes the pointwise inequalities 0 <= mu_occ <= mu_out as given. That all brightness values use one
+    physical scale is the reading of the matrix I and not a hypothesis. The multipliers of Theorem 1(3) are
+    real numbers, and rational ones are a special case. (3) In Theorems 2A and 2B the matrix K is any real
+    matrix. Theorem 2A assumes positive weighted sums (K c)_i. In Theorem 2B they are part of the radius fit.
+    thm2B_additive_box is a one-way implication for shifts of the depth. (4) Display (8) is proved as a characterization of
+    the lower Lambert branch: -tau* - e^(-gamma) is the only solution w <= -1 of the equation. (5) In Theorem 3B(2) the case M =
+    infinity is stated for a probability space and a positive measurable optical depth. (6) In Theorem 3C(2)
+    the interval (0, D+] is closed to [0, D+] when D- <= 0 < D+, which can only admit more models. The factor
+    e^(-Delta_knee) may be any smaller positive number, as the paper says after part (4). thm3C_cloud_exclusion
+    joins the parts for the radius model r_i = r_cloud + h Ein((S w)_i) without radius offsets, and it takes the
+    multipliers as given. (7) In Theorem 4 the cone need not be closed. R^(1/2) is replaced by any matrix A
+    with A A^T = R, and the largest eigenvalue is taken of a matrix that is given as symmetric. The bound sqrt(N)
+    is compared for the identity matrix only. The guide in this folder has the details.
+review:
+  status: agent-reviewed
+  reviewers: [Claude]
+  notes: "Claude compared each Lean statement in this entry with the paper. Lean's kernel and lake comparator checked the proofs."
+alignment:
+  namespace: JwstCone
+  statements:
+  - source: "Appendix F and the table in Section 6.1, the certificate for WASP-39b: for all brightness values, depths and error bars that round to the printed numbers (87 spectra, five bins), and for every shift of at most 150 ppm of the three NRS2 depths, no mixture with hidden area between 0 and 1 stays within five error bars in all five bins."
+    lean: JwstCone.appendixF_wasp39b_certificate
+    module: RegistryChallenge
+    status: proved
+    note: "Lean does not check how the printed numbers were obtained from the JWST data and the stellar models."
+  - source: "Display (1): the pointwise conditions 0 <= mu_occ <= mu_out with total 1 and the area bounds are the same as display (1) for mu_occ and mu_unocc = mu_out - mu_occ."
+    lean: JwstCone.eq1_containment_iff
+    module: RegistryChallenge
+    status: proved
+  - source: "Example after display (1): the planet hides 10% of the disk, all of it of the bright type (brightness 4), and the remaining 90% is all of the dim type (brightness 1). The depth is 4/13. With both intensities first normalized to one, it is 1/10."
+    lean: JwstCone.eq1_brightness_example
+    module: RegistryChallenge
+    status: proved
+  - source: "Displays (3a) and (3b): for positive brightness and a mixture with (1), the tolerance in one bin is equivalent to two linear inequalities."
+    lean: JwstCone.thm1_charnes_cooper
+    module: RegistryChallenge
+    status: proved
+  - source: "Remark on the sum of squared residuals after the proof of Theorem 1: an example in one bin where the squared residual is not convex in the mixture."
+    lean: JwstCone.remark_L2_nonconvex
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1(1): for Q > 0, positive I and sigma, 0 < D0min <= D0max < 1 and t >= 0, the linear program with slack is feasible, the slack is nonnegative, and its minimum s*(t) is attained."
+    lean: JwstCone.thm1_feasible
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1(1): under the same hypotheses, the dual program attains s*(t), and no dual feasible point exceeds it."
+    lean: JwstCone.thm1_strong_duality
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1(2): under the same hypotheses, some mixture stays within t error bars in all bins if and only if s*(t) = 0."
+    lean: JwstCone.thm1_within_iff
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1(2): under the same hypotheses on I, sigma and the area bounds, the infimum t* of the t >= 0 with s*(t) = 0 is attained, and s*(t) = 0 holds exactly for t >= t*."
+    lean: JwstCone.thm1_tStar_attained
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1(3), converse part: for positive I, any real multipliers y+, y-, y_hi, y_lo >= 0 and v with the three printed inequalities prove that no mixture stays within t error bars in all bins."
+    lean: JwstCone.thm1_farkas
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1(3), first part: under the same hypotheses as Theorem 1(1), if s*(t) > 0, such multipliers exist."
+    lean: JwstCone.thm1_farkas_of_pos
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 2A: for h > 0 and positive weighted sums (K c)_i, the change (5) leaves the radii (4) unchanged. It keeps the weights nonnegative, their ratios with a nonzero denominator fixed, and zero weights zero."
+    lean: JwstCone.thm2A_gauge
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 2B: for h > 0, display (4) holds with weights c >= 0, zero in the excluded columns, with all (K c)_i > 0, for some reference radius and some bounded radius offsets (0 in the reference channel), if and only if the linear system (6) has a solution with weights c >= 0, zero in the excluded columns, and with the printed bounds on the multipliers alpha_m (alpha_0 = 1)."
+    lean: JwstCone.thm2B_lifting
+    module: RegistryChallenge
+    status: proved
+  - source: "Section 3.2: a depth that fits within t error bars after a shift of at most Delta D_max lies in the wider interval (one-way implication)."
+    lean: JwstCone.thm2B_additive_box
+    module: RegistryChallenge
+    status: proved
+  - source: "Display (7): Ein(tau) = ln(tau) + gamma + E1(tau) for tau > 0."
+    lean: JwstCone.eq7_ein_identity
+    module: RegistryChallenge
+    status: proved
+  - source: "Display (7): for H > 0 and tau_0 > 0, the integral of 1 - e^(-tau(z)) over an isothermal atmosphere above the deck equals H Ein(tau_0)."
+    lean: JwstCone.eq7_isothermal
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 3A(1): the equation e^tau = 1 + e^gamma tau has exactly one positive root tau*."
+    lean: JwstCone.thm3A_root_unique
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 3A(1) and display (9): g(tau) = ln(1 + e^gamma tau) - Ein(tau) is nonnegative for tau >= 0, vanishes at 0, tends to 0 at infinity, and has its unique maximum tau* - Ein(tau*) at tau*."
+    lean: JwstCone.thm3A_kneeGap
+    module: RegistryChallenge
+    status: proved
+  - source: "Display (8): -tau* - e^(-gamma) is the only solution w <= -1 of w e^w = -e^(-gamma) e^(-e^(-gamma)), and it is less than -1."
+    lean: JwstCone.thm3A_lambertW
+    module: RegistryChallenge
+    status: proved
+  - source: "Displays (8) to (10): the printed digits of tau*, Delta_knee, e^(-Delta_knee) and Delta_knee/2."
+    lean: JwstCone.thm3A_digits
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 3C, last sentence, and Appendix B: the number 0.7973308796, used there instead of e^(-Delta_knee), is smaller than it."
+    lean: JwstCone.thm3A_lower_factor
+    module: RegistryChallenge
+    status: proved
+  - source: "Display (10), the two linear bounds: for kappa > 0 and tau_lift >= 0, kappa Phi(tau_lift/kappa) lies between e^(-Delta_knee) (kappa + e^gamma tau_lift) and kappa + e^gamma tau_lift, with equality on the left at tau_lift = kappa tau*."
+    lean: JwstCone.thm3A_slab
+    module: RegistryChallenge
+    status: proved
+  - source: "Display (10) for the lifted radius: if r + d = cloud + h Ein(x) with h > 0 and x >= 0, then e^(d/h) e^((r - ref)/h) satisfies both bounds."
+    lean: JwstCone.instrument_slab
+    module: RegistryChallenge
+    status: proved
+  - source: "Display (10), the two contacts for kappa = 1: Phi(0) = 1 is the upper contact, and Phi(a) = e^(-(a - Ein(a))) (1 + e^gamma a) holds at every solution a of e^a = 1 + e^gamma a. At the unique positive solution tau* (thm3A_root_unique) this is the lower contact with the factor e^(-Delta_knee)."
+    lean: JwstCone.slab_contacts
+    module: RegistryChallenge
+    status: proved
+  - source: "Display (11): the first and the second derivative of Phi = e^Ein for tau > 0, and both are positive."
+    lean: JwstCone.thm3A_phi_deriv
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 3A(2): Phi is strictly increasing and strictly convex on (0, infinity)."
+    lean: JwstCone.thm3A_phi_strict
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 3A(2): Phi'(0) = 1."
+    lean: JwstCone.thm3A_phi_slope_zero
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 3A(2): for kappa > 0 and tau_lift >= 0, kappa Phi(tau_lift/kappa) is the maximum of the printed tangents over u >= 0, and every other tangent is strictly smaller."
+    lean: JwstCone.thm3A_perspective
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 3B(1), display (12): for a differentiable, positive and strictly decreasing optical depth that tends to 0, with 0 < Hmin <= H_tau(z) <= Hmax."
+    lean: JwstCone.thm3B1_nonisothermal
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 3B(2), display (13), for finitely many sectors with nonnegative weights of sum 1 and positive optical depths."
+    lean: JwstCone.thm3B2_sandwich
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 3B(2), the lifted bounds for the mean radius, for finitely many sectors and a common scale height H > 0."
+    lean: JwstCone.thm3B2_lifted
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 3B(2), for finitely many sectors with nonnegative weights of sum 1, positive optical depths, and R_bot, H and R_star > 0: R_arith <= R_RMS <= R_arith + Var_w(R)/(2 R_bot), the lower bound in (13) for the transit depth, and the upper bound for R_RMS up to the variance term."
+    lean: JwstCone.thm3B2_rms
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 3B(2) for M = infinity: display (13) and the lifted bounds on a probability space, for a positive measurable optical depth with finite E[tau] and E[|ln tau|]."
+    lean: JwstCone.thm3B2_measure
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 3B(2) for M = infinity: E[R] <= sqrt(E[R^2]) <= E[R] + Var(R)/(2 b) for a random radius R >= b > 0 with finite E[R^2]."
+    lean: JwstCone.rms_integral
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 3B(2) for M = infinity: the bounds for R_RMS and for the transit depth, for a positive measurable optical depth with finite E[tau], E[|ln tau|] and E[R^2], and R_bot, H and R_star > 0."
+    lean: JwstCone.thm3B2_measure_rms
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 3C(1): if D+ <= 0, no positive depth lies in the interval [D-, D+]."
+    lean: JwstCone.thm3C_sign
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 3C(2), first step: for h > 0 and D+ > 0, the map D -> exp((sqrt(D) - rbar)/h) is strictly increasing on [0, infinity), and D >= 0 lies in [max(D-, 0), D+] exactly when its lifted value lies in the lifted interval."
+    lean: JwstCone.thm3C_lift
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 3C(2), one bin: for h > 0, a depth in [max(D-, 0), D+] whose lifted value satisfies the bounds of (10) gives the two printed inequalities for (K c)_i."
+    lean: JwstCone.thm3C_slab_necessary
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 3C(3), display (14b): for K >= 0 and c >= 0, the rescaled system is equivalent to the system in (2)."
+    lean: JwstCone.thm3C_equilibration
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 3C(3), displays (14) and (14b): for K >= 0, e_i^- <= r_i^lo in every row, and ln K_ij - e_i^+ <= s_j and ln K_ij - s_j <= r_i^lo wherever K_ij > 0, the entries of both matrices lie in [0, 1], and the right sides of the lower rows lie in [-1, 0]."
+    lean: JwstCone.thm3C_equilibration_bounds
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 3C(3): if every column of K has a positive entry, the printed numbers s_j and r_i^lo exist, are attained, and satisfy the inequalities that thm3C_equilibration_bounds asks of them. That theorem also asks for K >= 0."
+    lean: JwstCone.thm3C_printed_shifts
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 3C(4): multipliers u, v >= 0 with the two printed inequalities prove that the system in (2) has no solution c >= 0."
+    lean: JwstCone.thm3C_slab_farkas
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 3C(2) and (4) together with (10): for nonnegative opacities S, h > 0 and upper ends D+ > 0, such multipliers for the matrix with one cloud column and the columns e^gamma S, with the factor e^(-Delta_knee) or a smaller positive number, exclude every model r_i = r_cloud + h Ein((S w)_i) with w >= 0 and r_i >= 0 whose depths r_i^2 lie in all intervals [max(D-, 0), D+]."
+    lean: JwstCone.thm3C_cloud_exclusion
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 4: adding a point of the convex cone does not increase the distance to the cone."
+    lean: JwstCone.thm4_cone_shift
+    module: RegistryChallenge
+    status: proved
+  - source: "Proof of Theorem 4: for A A^T = R, the distance of A z to a nonempty set is Lipschitz in z with constant sqrt(lambda_max(R))."
+    lean: JwstCone.thm4_lipschitz
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 4, display (15): for N >= 1, a positive definite R, any A with A A^T = R, a standard Gaussian vector z in R^N, epsilon = A z, a point mu_0 of the convex cone and t >= 0, the distance of mu_0 + epsilon to the cone exceeds the mean distance of epsilon by t or more with probability at most exp(-t^2/(2 lambda_max(R)))."
+    lean: JwstCone.thm4_concentration
+    module: RegistryChallenge
+    status: proved
+    note: "The Gaussian concentration inequality that the proof uses is proved in the library (gaussian_concentration)."
+  - source: "Theorem 4: for standard Gaussian noise in R^N, the mean distance to a nonempty convex cone is at most sqrt(N)."
+    lean: JwstCone.thm4_iid_mean
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 4: every real eigenvalue of the matrix rho^|i-j| with 0 <= rho < 1 is at most (1 + rho)/(1 - rho)."
+    lean: JwstCone.thm4_ar1_eigenvalue
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 4: the same bound for lambda_max(R), stated for its square root."
+    lean: JwstCone.thm4_ar1
+    module: RegistryChallenge
+    status: proved
+  - source: "Numbers after Theorem 4 and in Appendix C: e^(-12.5), sqrt(114) + 5 and sqrt(114) + 5 sqrt(5/3) lie in the stated intervals."
+    lean: JwstCone.thm4_numbers
+    module: RegistryChallenge
+    status: proved
+acknowledgements: >-
+  Uses Mathlib v4.35.0, among others for Euler's constant, integrals, derivatives and convexity, the standard
+  Gaussian measure, Gershgorin's theorem, eigenvalues of symmetric matrices, convex cones and finite linear
+  algebra. The proof of the Gaussian concentration inequality is from PaperLib (The Formal Papers Authors,
+  Google DeepMind) and Tau Ceti (the Tau Ceti contributors).
