@@ -1,81 +1,70 @@
-# A guide to the Lean proofs of Theorems 1–4
+# A guide to the Lean proofs for *Starspots Alone Cannot Explain the JWST Spectrum of WASP-39b*
 
-Start with [the statements](JwstCone/Paper/Statements.lean): one theorem per claim, named by the
-theorem, part or display of the paper. The objects they use are defined in
-[Defs/Basic.lean](JwstCone/Defs/Basic.lean). [The map](CLAIM_MAP.tsv) links each claim to its theorem,
-and lists the sentences that are not formalized, with the reason.
+This folder proves **50 statements** in Lean 4 with Mathlib `v4.35.0`: the content of Theorems 1, 2A, 2B, 3A, 3B, 3C and 4 of *Starspots Alone Cannot Explain the JWST Spectrum of WASP-39b* (third edition, [doi:10.5281/zenodo.25326837](https://doi.org/10.5281/zenodo.25326837)), and the certificate for WASP-39b in Appendix F.
+
+Start with [the statements](JwstCone/Paper/Statements.lean). It holds 47 of them. The other three are the lemmas `instrument_slab`, `slab_contacts` and `rms_integral` in [Consequences.lean](JwstCone/Proofs/Consequences.lean). The definitions are in [Defs/Basic.lean](JwstCone/Defs/Basic.lean), and the numbers of Appendix F are in [Defs/Wasp39b.lean](JwstCone/Defs/Wasp39b.lean). [Challenge.lean](../comparator/Challenge.lean) repeats the definitions and the statements and imports only Mathlib. [CLAIM_MAP.tsv](CLAIM_MAP.tsv) links each statement to its lines in the TeX file of version 3, and [AUDIT.md](AUDIT.md) records the axioms.
+
+Of the 50 statements, 49 need no result from outside. One, `thm4_concentration` for display `(15)`, takes `BorellTIS N` as a hypothesis. All 50 depend only on Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`). The finite checks are evaluated by the kernel, without `native_decide`.
+
+## The certificate for WASP-39b (`appendixF_wasp39b_certificate`)
+
+Appendix F of the paper prints the brightness of 87 stellar spectra in five wavelength bins, with five depths, five error bars and five weights. The theorem takes any brightness values, depths and error bars that round to the printed numbers, and any shift of at most 150 ppm of the depths measured with the detector NRS2. It says that no mixture of the 87 spectra, with any hidden area between 0 and 1, stays within five error bars in all five bins. The proof applies `thm1_farkas` with the printed weights and puts the shift into the error bars (150 = 5 · 30). Two inequalities between natural numbers then remain for each spectrum, and the kernel evaluates them.
+
+Lean checks the numbers printed in Appendix F, including their rounding. It does not check how these numbers were obtained from the JWST data and the stellar models. Also outside Lean are the bound of 6.1 error bars without shifts, the conditions on the share of cool material, the second transit of WASP-39b, WASP-107b, the remark in Appendix F on a common shift of all five depths, and all fits and simulations.
+
+To compare the numbers with the paper, read the table in [Defs/Wasp39b.lean](JwstCone/Defs/Wasp39b.lean) next to the table in Appendix F. The rows have the same order (first the left half of the table, then the right half), and a comment at the end of each row repeats its label. The weights are in [Proofs/Wasp39b.lean](JwstCone/Proofs/Wasp39b.lean). They belong to the proof and do not occur in the statement.
 
 ## The definitions
 
-- `ein τ = ∫₀^τ (1 − e^{−u})/u du` is `Ein` of display (7); `expIntE1` is `E₁`; `phi τ = e^{Ein(τ)}` is `Φ`.
-  `kneeGap τ = ln(1 + e^γ τ) − Ein(τ)` is `h` of Theorem 3A, and `IsKneeRoot τ` says `τ > 0` and
-  `e^τ = 1 + e^γ τ`. The constant `Δ_knee` appears as `τ* − ein τ*` for the root `τ*`.
-- Display (1) is `IsContainment`, display (2) is `depthModel`, and the slack LP of Theorem 1 is
-  `SlackFeasible`, with optimal value `sStar` and tolerance `tStarTLSE`. Its dual is written out as
-  `SlackDualFeasible` and `slackDualObjective`.
-- Display (4) is `logOpacityRadius`, with the molecular, Mie and deck columns of the dictionary taken
-  as one nonnegative matrix. The scale height `H_τ` of Theorem 3B(1) is `opticalScaleHeight`. The
-  equilibrated matrices of display (14) are `eqMatHi` and `eqMatLo`.
-- `ar1 N ρ` is the AR(1) correlation matrix and `lambdaMax` is the largest eigenvalue.
+- `ein τ = ∫₀^τ (1 - e^{-u})/u du` is `Ein` of display `(7)`; `expIntE1` is `E₁`; `phi τ = e^{Ein(τ)}` is `Φ`; `einSlope u = (1 - e^{-u})/u` (with value `1` at `0`); `phiSlope u = Φ(u) · einSlope u`; `kneeGap τ = ln(1 + e^γ τ) - Ein(τ)` is `g` of Theorem 3A; `IsKneeRoot τ` states `τ > 0` and `e^τ = 1 + e^γ τ`. The constant `Δ_knee` appears as `τ* - ein τ*` for the unique positive root `τ*`.
+- `flux I μ i = (I μ)_i`; `IsContainment` is display `(1)`; `depthModel` is display `(2)`; `fluxBar`, `SlackFeasible`, `sStar`, `tStarTLSE` define the normalized slack LP of Theorem 1 and its zero-slack threshold; `SlackDualFeasible` and `slackDualObjective` define its dual. `LPStrongDuality` is an internal proposition abbreviation proved unconditionally in `JwstCone/Proofs/FiniteDuality.lean` (`lpStrongDuality`) and used inside the proof of `thm1_strong_duality` (never assumed as a hypothesis).
+- `logOpacityRadius` is display `(4)`, taking arbitrary real parameters `h`, `r0`, matrix `K`, and vector `c`. In `thm2A_gauge`, `h > 0` and positive weighted sums `(K c)_i > 0` are supplied as premises; in `thm2B_lifting`, only `h > 0` is an independent premise, while positive weighted sums appear inside the existential radius-model condition and are derived in the reverse direction from positive multipliers and the lifted equality (neither theorem enforces entrywise nonnegativity on `K`; interpreting `K` as nonnegative molecular, aerosol, and deck templates belongs to the paper's modeling setup). `opticalScaleHeight τ z = (-(d/dz) ln τ(z))⁻¹` is `H_τ` of Theorem 3B(1). `eqMatHi` and `eqMatLo` are the equilibrated matrices of display `(14)` preserving zero entries.
+- `ar1 N ρ` is the Toeplitz matrix formula `R_{ij} = ρ^{|i-j|}` for arbitrary real `ρ` (an AR(1) correlation matrix on `|ρ| ≤ 1`; the compared eigenvalue theorems impose `0 ≤ ρ < 1`); `lambdaMax` is the largest eigenvalue of a real symmetric (`IsHermitian`) matrix of positive dimension; `BorellTIS N` is the one-sided mean-centered Gaussian concentration inequality for `L`-Lipschitz functions (`L > 0`, `t ≥ 0`) on `EuclideanSpace ℝ (Fin N)`.
+- `wasp39bTable q i` is the printed brightness of spectrum `q` in bin `i`, times `10^4`, and `wasp39bBrightness i q` is the brightness itself. `wasp39bDepth` and `wasp39bError` are the five depths and error bars.
 
-## What is proved
+## What is proved (50 compared statements)
 
-| Paper | Theorems | Takes as given |
-|---|---|---|
-| Display (1), (3a)–(3b), remarks of Section 2.1 | `eq1_containment_iff`, `eq1_brightness_example`, `thm1_charnes_cooper`, `remark_L2_nonconvex` | — |
-| Theorem 1 | `thm1_feasible`, `thm1_within_iff`, `thm1_tStar_attained`, `thm1_farkas` | — |
-| Theorem 1(1), strong duality | `thm1_strong_duality` | — |
-| Theorems 2A, 2B, Section 3.2 | `thm2A_gauge`, `thm2B_lifting`, `thm2B_additive_box` | — |
-| Display (7) | `eq7_ein_identity`, `eq7_isothermal` | — |
-| Theorem 3A | `thm3A_root_unique`, `thm3A_kneeGap`, `thm3A_lambertW`, `thm3A_slab`, `thm3A_phi_deriv`, `thm3A_phi_strict`, `thm3A_phi_slope_zero`, `thm3A_perspective` | — |
-| Theorem 3A, printed decimals and the factor 0.7973308796 | `thm3A_digits`, `thm3A_lower_factor` | — |
-| Theorem 3B | `thm3B1_nonisothermal`, `thm3B2_sandwich`, `thm3B2_lifted`, `thm3B2_rms` | — |
-| Theorem 3B(2), `M = ∞` | `thm3B2_measure` | — (stated with the means of `τ` and of `abs (ln τ)` finite) |
-| Theorem 3C | `thm3C_sign`, `thm3C_lift`, `thm3C_slab_necessary`, `thm3C_equilibration`, `thm3C_equilibration_bounds`, `thm3C_printed_shifts`, `thm3C_slab_farkas` | — |
-| Theorem 4 | `thm4_cone_shift`, `thm4_lipschitz`, `thm4_iid_mean`, `thm4_ar1_eigenvalue`, `thm4_ar1`, `thm4_numbers` | — |
-| Theorem 4, display (15) | `thm4_concentration` | the Borell–TIS inequality (`BorellTIS`) |
+| Paper | Theorems | Result from outside |
+| --- | --- | --- |
+| Displays `(1)`, `(3a)`–`(3b)`, example with `4/13`, remark on squared residuals | `eq1_containment_iff`, `eq1_brightness_example`, `thm1_charnes_cooper`, `remark_L2_nonconvex` | None |
+| Theorem 1 | `thm1_feasible`, `thm1_strong_duality`, `thm1_within_iff`, `thm1_tStar_attained`, `thm1_farkas`, `thm1_farkas_of_pos` | None (`lpStrongDuality` proved internally) |
+| Theorems 2A, 2B, §3.2 (log-opacity model `(4)`–`(6)` and offset lift) | `thm2A_gauge`, `thm2B_lifting`, `thm2B_additive_box` | None |
+| Display `(7)` | `eq7_ein_identity`, `eq7_isothermal` | None |
+| Theorem 3A & Display `(10)` transfers | `thm3A_root_unique`, `thm3A_kneeGap`, `thm3A_lambertW`, `thm3A_digits`, `thm3A_lower_factor`, `thm3A_slab`, `instrument_slab`, `slab_contacts`, `thm3A_phi_deriv`, `thm3A_phi_strict`, `thm3A_phi_slope_zero`, `thm3A_perspective` | None (`gamma_enclosure` proved internally) |
+| Theorem 3B (finite `M` and `M = ∞`) | `thm3B1_nonisothermal`, `thm3B2_sandwich`, `thm3B2_lifted`, `thm3B2_rms`, `thm3B2_measure`, `rms_integral`, `thm3B2_measure_rms` | None (`thm3B2_measure` / `thm3B2_measure_rms` assume positive measurable `τ` with finite `E[τ]`, `E[abs(ln τ)]`, and for `thm3B2_measure_rms` finite `E[R²]`) |
+| Theorem 3C (applying the slab of 3A to positive-depth intervals, log-equilibrated LP, and cloud-to-slab dual exclusion) | `thm3C_sign`, `thm3C_lift`, `thm3C_slab_necessary`, `thm3C_equilibration`, `thm3C_equilibration_bounds`, `thm3C_printed_shifts`, `thm3C_slab_farkas`, `thm3C_cloud_exclusion` | None |
+| Theorem 4 (unconditional parts) | `thm4_cone_shift`, `thm4_lipschitz`, `thm4_iid_mean`, `thm4_ar1_eigenvalue`, `thm4_ar1`, `thm4_numbers` | None |
+| Theorem 4, display `(15)` | `thm4_concentration` | `BorellTIS N` (explicit hypothesis) |
+| Appendix F, certificate for WASP-39b | `appendixF_wasp39b_certificate` | None |
 
-## What is taken as given, with its source
+## Explicit scope qualifications and exclusions
 
-It enters as a named hypothesis of the theorem that uses it, not as an axiom.
+- **Theorem 1:** `eq1_containment_iff` reformulates assumed pointwise containment and area bounds into `(μ_occ, μ_out - μ_occ)` (not a proof of physical containment). `thm1_charnes_cooper` requires strictly positive intensities `I > 0` alongside `IsContainment`. The slack LP theorems (`thm1_feasible`, `thm1_strong_duality`, `thm1_within_iff`, `thm1_tStar_attained`, `thm1_farkas_of_pos`) require `Q > 0`, positive `I` and `σ`, `0 < D₀^min ≤ D₀^max < 1`, and fixed `t ≥ 0` where used; only the normalized **slack** LP is always feasible; the physical common surface-brightness scale is an interpretation of the supplied positive matrix `I`, outside the Lean type; `thm1_tStar_attained` characterizes the zero-slack ray `[t*_TLSE, ∞)` without formalizing numerical bisection; `thm1_farkas` and `thm1_farkas_of_pos` work over the reals (exact rational witnesses are a special case). `appendixF_wasp39b_certificate` applies `thm1_farkas` to the printed numbers. How the weights were found is outside, and does not matter for the proof.
+- **Theorems 2A–2B:** `thm2A_gauge` requires arbitrary real `K`, positive scale `h > 0`, and positive weighted sums `(K c)_i > 0` (preserving zero coefficients and ratios where defined); `thm2B_lifting` requires `h > 0` and characterizes exact bounded channel radius offsets (`Δr₀ = 0`, `α₀ = 1`), whereas `thm2B_additive_box` is a separate **one-way** outer implication for additive depth shifts (not an equivalence). Neither enforces entrywise `K ≥ 0` in the Lean type.
+- **Theorem 3A:** `thm3A_lower_factor` verifies the strictly smaller conservative factor `0.7973308796 < e^{-Δ_knee}`; `thm3A_slab` proves the perspective inequality directly with lower contact at `τ_lift = κ τ*`, `instrument_slab` connects the channel-shifted radius model `r + d = cloud + h Ein(x)` (`h > 0`, `x ≥ 0`) to the slab, and `slab_contacts` proves `phi 0 = 1` and the contact identity at any solution `a` of `e^a = 1 + e^γ a` (including `a = 0`; the distinct positive lower contact uses `thm3A_root_unique`); `thm3A_perspective` makes no claim about the performance of a finite tangent grid.
+- **Theorem 3B:** `thm3B1_nonisothermal` requires differentiable, strictly positive, strictly decreasing `τ` tending to `0` at `∞` with `0 < H_min ≤ H_τ(z) ≤ H_max`; `thm3B2_rms` and `thm3B2_measure_rms` transfer the lower bound to area-averaged transit depth `D_eff` and the upper bound to `R_RMS` with the `Var(R)/(2 R_bot)` correction.
+- **Theorem 3C:** `thm3C_sign` handles the nonpositive upper-endpoint case (`D⁺ ≤ 0`, with `{0}` at `D⁺ = 0` when `D⁻ ≤ 0`); the lifting case `thm3C_lift` requires `h > 0` and `D⁺ > 0`, where closing `(0, D⁺]` to `[0, D⁺]` when `D⁻ ≤ 0 < D⁺` gives a **closed outer relaxation**; `thm3C_slab_necessary` requires `h > 0`, positive factor `cl > 0`, clipped depth `D ≥ 0` in `[max(D⁻, 0), D⁺]`, AND the supplied two-sided slab `cl · k ≤ exp((√D - r̄)/h) ≤ k` to deduce necessary row bounds (a smaller positive factor relaxes the upper constraint; infeasibility of the relaxed system rules out a fit to the sharper one, while relaxed feasibility alone need not certify an exact atmosphere fit, though a relaxed point can also be exact); `thm3C_equilibration_bounds` requires entrywise `K ≥ 0`, `e⁻_i ≤ r^lo_i` on every row (including zero rows), and the shift inequalities on positive entries; `thm3C_printed_shifts` requires a positive entry in each column and uses the lower-level fallback `eminus i` on zero rows. Directed-rounding `Decimal` verification, solvers, and scale-height grid searches are outside.
+- **Theorem 4:** `thm4_cone_shift` needs no closedness of `K`; `thm4_lipschitz` and `thm4_concentration` take a **supplied** matrix factor `A` with `A Aᵀ = R` (without constructing `R^{1/2}`), and `thm4_concentration` requires `t ≥ 0`; `thm4_iid_mean` holds for standard **i.i.d.** Gaussian noise only (no AR(1) mean theorem or fitted-score calibration); `thm4_ar1` requires `0 ≤ ρ < 1`, positive `N`, and supplied symmetry `hR`; `thm4_numbers` encloses `e^{-12.5}` (after Theorem 4) and the numbers `√114 + 5` and `√114 + 5√(5/3)` of Appendix C.
+- **Not formalized (8 unmapped rows in `CLAIM_MAP.tsv`):** the remarks in Sections 2.1 and 2.3 and after Theorem 4, the remark in Appendix F on a common shift of all five depths, the scope of the atmosphere model, all data, fits, simulations and other certificates of Sections 5–7 and Appendices A–D, and Section 8.
 
-- `BorellTIS N`: for a standard Gaussian vector `z` in `ℝ^N` and an `L`-Lipschitz `f`,
-  `P(f(z) ≥ E f(z) + t) ≤ exp(−t²/(2L²))` for `t ≥ 0`. A. S. Bandeira, M. T. Boedihardjo and
-  R. van Handel, arXiv:2108.06312v2, Lemma 4.13.
+## Named external hypothesis and source
+
+- `BorellTIS N`: for a standard Gaussian vector `z` in `ℝ^N` and an `L`-Lipschitz `f` with `L > 0`, `P(f(z) ≥ E f(z) + t) ≤ exp(-t²/(2 L²))` for `t ≥ 0`. Source: C. Borell (1975); B. S. Tsirelson, I. A. Ibragimov, and V. N. Sudakov (1976); exact form in A. S. Bandeira, M. T. Boedihardjo, and R. van Handel, *Matrix Concentration Inequalities and Free Probability*, `arXiv:2108.06312v2`, Lemma 4.13, p. 29.
 
 ## Where a Lean proof takes another route
 
-- Theorem 1(1)–(2): attainment of `s*(t)` and of `t*_TLSE` is proved by compactness, after capping the
-  slack (or the tolerance) at one feasible value, since the full feasible set is unbounded above.
-  Strong duality applies the linear-programming duality theorem, itself proved here
-  (`lpStrongDuality`, by finite elimination on homogeneous inequalities), to the slack LP.
-- Theorem 3A: the limit `h(τ) → 0` comes from Mathlib's integral formula for γ. Display (8) is stated
-  as the defining property of the lower Lambert branch: `w = −τ* − e^{−γ}` is the only solution
-  `w ≤ −1` of `w e^w = −e^{−γ} e^{−e^{−γ}}`.
-- Theorem 3A, decimals: the bracket `0.57721566490153286060 < γ < 0.57721566490153286061` is proved
-  (`gamma_enclosure`) from Mathlib's definition of γ, by monotone corrections of `H_n − log n` at
-  `n = 256` and exact rational arithmetic; the digits then follow from Taylor bounds.
-- Theorem 3B(1): instead of the substitution `u = τ(z)`, the proof compares the integrand with the
-  derivative of `−Ein(τ(z))`, which is positive, and integrates.
-- Theorem 3B(2): the printed `R_RMS = R_arith + O(Var_w(ΔR_ℓ)/R_bot)` is proved with the explicit
-  bound `Var_w(ΔR_ℓ)/(2 R_bot)`.
-- Theorem 4: the Lipschitz bound and display (15) are stated for any matrix `A` with `A Aᵀ = R`, which
-  includes `R^{1/2}`.
+- **Theorem 1(1)–(3):** Attainment of `s*(t)` and `t*_TLSE` uses compactness after capping the slack (or tolerance) at one feasible value. Strong duality proves `lpStrongDuality` directly in Lean (`JwstCone/Proofs/FiniteDuality.lean`) by finite elimination on homogeneous inequalities and applies it to the slack LP; `thm1_farkas_of_pos` extracts real Farkas multipliers from `0 < s*(t)` by setting `v = -w` in the attained dual.
+- **Theorem 2B:** `JwstCone/Proofs/Lift.lean` explicitly constructs both directions of the change of variables: forward by setting `α_m = exp(Δr_m / h)` and rescaling `c` by `exp((r₀ - r̄)/h)`, and inverse by recovering `Δr_m = h log(α_m)` from the positive multipliers `α_m ≥ exp(-δ_m / h) > 0` while preserving reference `α₀ = 1` (`Δr₀ = 0`) and excluded columns.
+- **Theorem 3A:** The limit `g(τ) → 0` uses Mathlib's integral formula for `γ`. Display `(8)` is characterized directly as the unique solution `w ≤ -1` of `w e^w = -e^{-γ} e^{-e^{-γ}}`. The 20-digit bracket `0.57721566490153286060 < γ < 0.57721566490153286061` is proved internally (`gamma_enclosure`) from Mathlib's `Real.eulerMascheroniConstant` using monotone corrections of `H_n - log n` at `n = 256` and exact rational arithmetic, followed by Taylor bounds.
+- **Theorem 3B(1)–(2):** Instead of changing variables `u = τ(z)`, `thm3B1_nonisothermal` compares the integrand with the positive derivative of `-Ein(τ(z))` and integrates. In `thm3B2_rms` and `thm3B2_measure_rms`, the printed `O(Var_w(ΔR_ℓ)/R_bot)` is proved with explicit constant `1/2`.
+- **Theorem 3C:** `JwstCone/Proofs/Scale.lean` constructs `s_j` as `sSup` of the finite nonempty image over positive entries in column `j`, and constructs `r^lo_i` by inserting `e⁻_i` into the finite image over positive entries in row `i` before taking `sSup` (so the row set is always nonempty, including zero rows, giving `e⁻_i ≤ r^lo_i` uniformly). `thm3C_cloud_exclusion` in `Extensions.lean` combines `instrument_slab` at `d = 0`, `Real.sqrt_sq`, `thm3C_slab_necessary`, and `thm3C_slab_farkas` using the single shared coefficient vector `c = Fin.cases κ (κ • w)` across all rows.
+- **Theorem 4:** `thm4_lipschitz` and `thm4_concentration` are stated for any supplied matrix `A` with `A Aᵀ = R`, which includes `R^{1/2}` when symmetric PSD square roots exist.
 
-## How the release was checked
+## How this release is checked
 
-All checks below ran on the Lean files of this release with Lean and Mathlib v4.35.0.
+All checks run with Lean and Mathlib `v4.35.0`:
 
-- `bash scripts/check.sh` from an empty build: the statement hashes match, the library builds, and
-  `#print axioms` for all 43 theorems of [the map](CLAIM_MAP.tsv) agrees with [AUDIT.md](AUDIT.md). Every
-  theorem depends only on `propext`, `Classical.choice` and `Quot.sound`; `thm4_concentration` also
-  takes the Borell–TIS inequality as a stated hypothesis.
-- The safe declarations from all 21 declaration-bearing modules were exported and re-checked by
-  independent kernels: leanchecker, leanchecker in paranoid mode, lean4lean, nanoda, con-leche and
-  con-ron. All six export checker runs passed. Two compiler helpers, on which no theorem depends, are
-  excluded from both the replay and the export.
-- `lake comparator`, with NanoDa 0.4.32 selected as in [the comparator guide](../comparator/README.md),
-  passed in standard and in `--paranoid` mode: each of the 43 theorems is proved with exactly the
-  statement in `comparator/Challenge.lean` and only the three standard axioms.
+- `bash scripts/check.sh` verifies `FROZEN_STATEMENTS_SHA256SUMS`, scans the Lean files of this folder, builds the library, and checks `#print axioms` for all 50 statements against [AUDIT.md](AUDIT.md).
+- `lake comparator --config=comparator.json` checks that the library proves all 50 statements exactly as they stand in `Challenge.lean`, with only `propext`, `Classical.choice` and `Quot.sound`. See [the comparison](../comparator/README.md).
 
-Copyright (C) Dave Goel 2026–now. Licensed under the Apache License 2.0. See [LICENSE](LICENSE).
+Copyright (C) Dave Goel 2026–now. Licensed under the [Apache License 2.0](../LICENSE).

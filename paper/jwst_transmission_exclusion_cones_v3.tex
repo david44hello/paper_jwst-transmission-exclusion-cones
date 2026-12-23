@@ -1,0 +1,865 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,array,booktabs,enumitem,graphicx,placeins,xurl}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+
+\hypersetup{
+  pdftitle={Starspots Alone Cannot Explain the JWST Spectrum of WASP-39b},
+  pdfauthor={Dave Goel}
+}
+
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[2]
+\raggedbottom
+\dimen\footins=9.2in
+\interfootnotelinepenalty=10000
+\skip\footins=6pt plus 4pt minus 2pt
+\urlstyle{same}
+
+\makeatletter\renewcommand{\@biblabel}[1]{}\makeatother
+\newcommand{\namedthmname}{}
+\newtheorem*{namedthmx}{\namedthmname}
+\newenvironment{namedthm}[1]{\renewcommand{\namedthmname}{#1}\begin{namedthmx}}{\end{namedthmx}}
+\newtheorem*{conjecturex}{Conjecture 8.4}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\theoremstyle{definition}
+\newtheorem*{question}{Question}
+
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\setlist[enumerate]{leftmargin=2.1em,itemsep=2pt,topsep=3pt}
+\setlist[itemize]{leftmargin=1.6em,itemsep=2pt,topsep=3pt}
+
+\DeclareMathOperator{\Ein}{Ein}
+\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\Var}{Var}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\E}{\mathbb E}
+\newcommand{\mocc}{\boldsymbol\mu_{\mathrm{occ}}}
+\newcommand{\mun}{\boldsymbol\mu_{\mathrm{unocc}}}
+\newcommand{\mout}{\boldsymbol\mu_{\mathrm{out}}}
+\newcommand{\Dobs}{D_{\mathrm{obs}}}
+\newcommand{\Dmod}{D_{\mathrm{model}}}
+\newcommand{\ts}{t^*_{\mathrm{TLSE}}}
+\newcommand{\tslab}{t^*_{\mathrm{slab}}}
+\newcommand{\dk}{\Delta_{\mathrm{knee}}}
+\newcommand{\eg}{e^{\gamma_E}}
+\newcommand{\um}{\,\mu\mathrm m}
+\newcommand{\ppm}{\,\mathrm{ppm}}
+\newcommand{\sdc}{\sqrt{\Delta\chi^2}}
+\newcommand{\HtwoO}{\mathrm{H_2O}}
+\newcommand{\COtwo}{\mathrm{CO_2}}
+\newcommand{\SOtwo}{\mathrm{SO_2}}
+\newcommand{\CHfour}{\mathrm{CH_4}}
+
+\title[Starspots Alone Cannot Explain WASP-39\lowercase{b}]{Starspots Alone Cannot Explain\\ the JWST Spectrum of WASP-39\lowercase{b}}
+\author{Dave Goel}
+\subjclass[2020]{Primary 85A20; Secondary 85A25, 90C05, 62P35}
+\keywords{exoplanet atmospheres, transmission spectroscopy, transit light source effect, linear programming, Farkas certificates, Lambert $W$ function, JWST}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25326838}{December 17, 2026, 21:56 UTC}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/FALBW.SLTHA}{mathpreprints.org/FALBW.SLTHA}
+\end{center}
+\vspace{0.4\baselineskip}
+
+\begin{abstract}
+Starspots can imitate the signature of an atmosphere in the transmission spectrum of an exoplanet. Fits with two or three stellar temperatures leave open whether a richer mixture of starspots would explain a given spectrum. We test all mixtures from a list of model stellar spectra at once by linear programming, and each failure comes with a proof in exact arithmetic. For the JWST spectrum of WASP-39b between $2.8$ and $5.2\um$, every mixture of $87$ model spectra between $3000$ and $6500$~K misses some wavelength bin by more than $6.1$ error bars, and by more than $5$ if the two detectors may be shifted by up to $150\ppm$. A mixture within five error bars would need material cooler than $3000$~K on more than a tenth of the stellar disk. A second transit, recorded with a single detector, confirms the exclusion outside the wavelengths where this detector was saturated. So starspots alone do not explain the spectrum of this planet, as expected. For WASP-107b, $65$ of these spectra give an exclusion as well, but twelve more remove it. We also prove a sharp bound for the transit radius of a planet with opaque clouds.\footnotemark[2]
+\end{abstract}
+\footnotetext[1]{Public chronology (UTC; \href{https://github.com/david44hello/paper_jwst-transmission-exclusion-cones/tree/main/timestamps}{timestamp proofs} on GitHub):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
+\item \textbf{2026-12-17, 21:56 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25326838}{doi:10.5281/zenodo.25326838} (latest \href{https://doi.org/10.5281/zenodo.25326837}{25326837}) $\cdot$ \href{https://github.com/david44hello/paper_jwst-transmission-exclusion-cones/tree/v1}{GitHub v1} $\cdot$ \href{https://hexagonmath.org/2612.04551v1}{Hexagon v1}
+\item \textbf{2026-12-20, 18:14 UTC} --- v2: \href{https://doi.org/10.5281/zenodo.25459082}{doi:10.5281/zenodo.25459082} $\cdot$ \href{https://github.com/david44hello/paper_jwst-transmission-exclusion-cones/tree/v2}{GitHub v2}
+\item \textbf{2026-12-23, 01:25 UTC} --- v3: \href{https://doi.org/10.5281/zenodo.25548361}{doi:10.5281/zenodo.25548361} $\cdot$ \href{https://github.com/david44hello/paper_jwst-transmission-exclusion-cones/tree/v3}{GitHub v3}
+%
+%
+\end{itemize}}
+\footnotetext[2]{Lean~4 source: \url{https://github.com/david44hello/paper_jwst-transmission-exclusion-cones/tree/v3/lean} (checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32). 49 of 50 checked statements are proved unconditionally (Theorems~1, 2A, 2B, 3A, 3B, 3C, Theorem~4 without display (15), and the certificate of Appendix~F for the numbers printed there), and 1 (display (15) of Theorem~4) is proved from the Borell--TIS inequality passed as a theorem input (not formalized in Lean, and not a custom Lean axiom). How the printed numbers follow from the JWST data and the stellar models, and all other computations with these data (fits, simulations and the other certificates), are not formalized in Lean.}
+\setcounter{footnote}{2}
+
+\section{Introduction}
+
+When a planet passes in front of its star, it blocks a small fraction of the starlight. Molecules in the planet's atmosphere absorb some wavelengths more than others, and the blocked fraction, called the transit depth, varies with the wavelength. The James Webb Space Telescope (JWST) measures this variation to about one part in ten thousand of the starlight. In this way $\COtwo$ and $\SOtwo$ were found in WASP-39b (JWST Transiting Exoplanet Community Early Release Science Team 2023; Alderson et al.~2023; Tsai et al.~2023; Carter et al.~2024; Powell et al.~2024).
+
+\suppressfloats[t]
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.94\textwidth]{fig1_tolerances.pdf}
+\caption{Can starspots alone explain the spectrum? One row for each of the sixteen JWST spectra. The axis is the largest deviation, in error bars, that we allow in any wavelength bin. (a) Previously known: a star without spots gives a flat spectrum, once limb darkening is corrected. It stays within the tolerance in the green range. In the gray range a fit with a few stellar spectra may succeed, but if it fails, the question for all mixtures stays undecided. (b) This paper: Theorem~1 decides it for all mixtures of a list. Hatched red: every mixture of the standard list exceeds the tolerance in some bin. Green: some mixture stays within it. The number is the smallest possible worst deviation. For the three upper spectra we also used a wider list with cooler stars (dark red). The dashed line marks our threshold of $5$.}
+\label{fig:one}
+\end{figure}
+
+The star can produce such a variation without any help from the planet. If the star has cool spots or hot faculae and the planet crosses a clean strip, then the light it blocks has a different spectrum from the average light of the disk, and the transit depth varies with the wavelength even if the planet is a bare rock. This is the transit light source effect (Rackham et al.~2018, 2019), a serious concern for planets of small, spotted stars. For GJ~486b either a water-rich atmosphere or a spotted star can explain the data (Moran et al.~2023), and the spectra of TRAPPIST-1b are strongly contaminated by the star (Lim et al.~2023).
+
+The usual test fits the star with two or three temperatures, alone or together with an atmosphere. If a fit with starspots alone works, they are a possible explanation. If it fails, the question stays open, since a richer mixture might still succeed. We therefore ask for all mixtures at once.
+
+\begin{question}
+Given a list of model stellar spectra and a planet that has the same size at all wavelengths, is there \emph{any} way to distribute these spectra over the star, inside and outside the strip crossed by the planet, that reproduces the observed transit depths?
+\end{question}
+
+\subsection*{The answer for sixteen spectra} We measure the failure of a mixture by its worst wavelength bin. For observed depths $\Dobs$ with error bars $\sigma_D$ in $N$ bins, let
+\[\ts \;=\; \min_{\text{mixtures}}\;\max_{1 \le i \le N}\; \frac{|D_{\mathrm{obs},i} - D_{\mathrm{model},i}|}{\sigma_{D,i}} .\]
+Thus every mixture misses some bin by at least $\ts$ error bars, and the best mixture reaches this value. By Theorem~1, for each $t<\ts$ the statement ``no mixture stays within $t$ error bars'' has a proof that consists of finitely many numbers. For rational data and rational $t$ these numbers can be chosen rational, and anyone can check them by exact addition and multiplication.
+
+Figure~\ref{fig:one} shows the result for sixteen published JWST spectra of twelve planets, with one standard list of stellar spectra for each star. WASP-39b appears twice: with the spectrum from the G395H mode of JWST, between $2.8$ and $5.2\um$, and with the combined spectrum, which adds MIRI data up to $11.9\um$. Three values exceed $5$, and for WASP-39b we give them in this order:
+\[\text{WASP-39b: } \ts = 7.18 \text{ and } 7.24, \qquad\qquad \text{WASP-107b: } \ts = 5.11 .\]
+The other thirteen spectra have $\ts \le 3.26$. The test does not exclude starspots for them, and a mixture that passes the test need not be realistic.
+
+Such a result holds only for the stellar spectra on the list. For the three observed spectra with $\ts>5$ we therefore added model spectra of cooler stars from a second catalog, down to $3000$~K. With this \emph{wide list} we obtained
+\[\text{WASP-39b: } \ts = 6.16 \text{ and } 6.57, \qquad\qquad \text{WASP-107b: } \ts = 3.34 .\]
+So the exclusion of WASP-39b survives the wide list, and that of WASP-107b does not. A second transit of WASP-39b, observed with another mode of JWST and a single detector, gives $\ts=6.93$ on the wide list outside the wavelengths where this detector was saturated (Section~6.1). Figure~\ref{fig:wasp} shows the reason for WASP-39b. The starspot curves rise near $4.3\um$ as the data do, but too late, and then they stay too high.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{fig2_wasp39b.pdf}
+\caption{WASP-39b in the G395H range. Top: observed depths (Alderson et al.~2023), the mixtures with the smallest worst deviation on the standard list ($\ts=7.18$) and on the wide list of Section~6.1 ($6.16$), and our least-squares atmosphere fit. Bottom: observed minus modelled depth for the closest mixture of the wide list, in units of the error bars, with red diamonds where the deviation exceeds $5$. The largest is $6.16$, and no mixture from this list has a smaller largest deviation. Dotted lines: the five bins of the certificate.}
+\label{fig:wasp}
+\end{figure}
+
+\subsection*{What the exclusion of WASP-39b means} The statement depends on four things.
+\begin{enumerate}[label=(\alph*)]
+\item \emph{The list.} The wide list has $87$ model spectra. The first $65$ are the standard list: Kurucz spectra for $13$ temperatures from $3500$ to $6500$~K, each at five positions between the center and the limb of the star. The other $22$ are SPHINX spectra from $3000$ to $4000$~K. A mixture may use them in any proportions, inside and outside the strip. The star has a temperature of about $5500$~K (Mancini et al.~2018), and starspots are typically $500$ to $2000$~K cooler than the surface around them (Berdyugina 2005). Even cooler material helps only if there is much of it. We tested this with SPHINX spectra down to $2000$~K. For the spectrum in the G395H range, more than a tenth of the disk would have to be cooler than $3000$~K before a mixture could come within five error bars, and for the second transit more than a fifth (Section~6.1).
+\item \emph{The planet.} We exclude starspots \emph{alone}, that is, a spotted star combined with a planet whose radius does not depend on the wavelength. The star may well have spots. If the list, the error bars and the light-curve fits are adequate, then the planet or the instrument must contribute a wavelength dependence of its own. For WASP-39b this agrees with the accepted view that the feature at $4.3\um$ is $\COtwo$ in the planet's atmosphere. Nobody expects starspots to suffice here, and this makes the planet a good test case. The certificate does not identify the molecule.
+\item \emph{The instrument.} An unknown shift between two detectors could imitate or hide a signal. On the wide list, WASP-39b remains excluded at $t=5$ for all shifts up to $150\ppm$ between the two detectors of the G395H range, and for the combined spectrum for all shifts of these detectors up to $350\ppm$ relative to MIRI. In both cases we may also shift the whole spectrum by up to $350\ppm$, which acts almost like a change of the planet's size, and the exclusion holds for every planet size (Section~6.1). The second transit was recorded with a single detector, so no shift between detectors can arise there.
+\item \emph{The error bars.} We use the published ones, and they would have to grow by more than $20\%$ before $\ts$ falls to $5$ on the wide list. This margin is not large. Our own atmosphere fits have $\chi^2/N = 1.70$ for the G395H range and $2.14$ for the combined spectrum. If one blames all of this on the error bars and enlarges them by the square roots of these numbers, $1.30$ and $1.46$, the values of $\ts$ on the wide list become $4.72$ and $4.49$. For the G395H range, however, a large part of the misfit comes from sampling the opacities at the bin centers. With opacities averaged over the bins $\chi^2/N$ is $1.24$, and error bars enlarged in the same way give a $\ts$ of $5.5$.
+\end{enumerate}
+
+\subsection*{WASP-107b} The star has a temperature of about $4400$~K (Piaulet et al.~2021), so spots near $3500$~K are plausible. On the standard list, which has Kurucz spectra only, $\ts$ is $5.11$, but twelve SPHINX spectra between $3500$ and $4000$~K already lower it to $4.17$. We therefore do not count this planet as excluded. Versions~1 and~2 of this paper did, on the standard list. The example shows why the list belongs to every statement of this kind.
+
+\subsection*{A sharp bound for cloudy planets} If starspots fail, one asks which molecules are needed. We want to answer this by linear programming as well, and clouds are the obstacle. Let an opaque cloud deck lie at radius $R_{\mathrm{cloud}}$ below isothermal gas of scale height $H$, and let $\tau$ be the optical depth of the gas along the line of sight just above the deck. Then the transit radius is $R_{\mathrm{cloud}} + H\Ein(\tau)$ with the exponential integral $\Ein(\tau) = \int_0^\tau (1-e^{-u})\,du/u$ (Heng \& Kitzmann 2017). The simpler formula $\ln(1+\eg\tau)$, where $\gamma_E$ is Euler's constant, agrees with $\Ein(\tau)$ at $\tau = 0$ and as $\tau\to\infty$, and its exponential is linear in $\tau$. We prove in Theorem~3A that
+\[0 \;\le\; \ln(1+\eg\tau) - \Ein(\tau) \;\le\; \dk \;\approx\; 0.2265 \qquad (\tau\ge 0),\]
+where the constant is attained at one point $\tau_* \approx 1.0614$, given in closed form by the Lambert $W$ function. So the exponential of the transit radius, in scale heights, lies between two linear functions of the opacities that differ by the factor $e^{\dk}\approx1.25$. This gives a linear program that every such atmosphere without a molecule $X$ must pass. If the program has no solution, none of them fits the spectrum. A solution, on the other hand, proves nothing. For WASP-39b the test turns out to be too weak to require $\COtwo$ at our threshold.
+
+With this second test and with nonlinear fits we examine the claims about single molecules (Section~6). The least-squares fit to WASP-39b strongly prefers $\COtwo$, although with a scale height $3.4$ times the physical one. For $\SOtwo$ our evidence is weaker, and we do not claim an independent detection. For K2-18b, Madhusudhan et al.~(2025) reported evidence for dimethyl sulfide (DMS), dimethyl disulfide (DMDS) or both. In our fits the two molecules together lower $\chi^2$ by an amount $\Delta\chi^2$ with $\sdc = 2.67$. Only $7$ of $400$ simulated spectra without them reach this value, but it is well below our prespecified threshold of~$5$.
+
+\begin{table}[t]
+\centering\small
+\caption{Earlier tools and what this paper adds.}\label{tab:one}
+\begin{tabular}{@{}L{1.05in}L{2.35in}L{2.75in}@{}}
+\toprule
+Subject & Earlier work & This paper \\
+\midrule
+Starspots & Fits with two or three stellar spectra (Rackham et al.~2018; Moran et al.~2023; Lim et al.~2023) & A test of all mixtures of a finite list, with exact certificates (Theorem~1) \\
+Radius, offsets & Trade-off between radius and abundances (Lecavelier des Etangs et al.~2008; Heng \& Kitzmann 2017) & Offsets as linear variables (Theorem~2B), and certificates that hold for all offsets in a given range (Section~2.3) \\
+Clouds & Exact formula $H\Ein(\tau)$ (Heng \& Kitzmann 2017) & Sharp distance $\dk$ to a formula that is linear after exponentiation (Theorem~3A) \\
+Uneven limbs & Simulations and patchy-cloud models (Line \& Parmentier 2016; Steinrueck et al.~2025) & Two-sided bounds for varying scale height and for many sectors (Theorem~3B) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Organization} Section~2 proves Theorem~1 on starspots. Sections~3 and~4 treat the atmosphere model, its offsets, clouds and noise (Theorems~2A--4). Section~5 describes the data, Section~6 the results, Section~7 a study of future observations, and Section~8 limits and open problems. The appendices contain settings, tables, the proofs of Theorems~3B, 3C and~4, and the complete certificate for WASP-39b. Readers who are mainly interested in the data can go from Section~2 directly to Section~6.
+
+\section{Starspots as a linear program}
+
+\subsection{The model} Let $\lambda_1<\dots<\lambda_N$ be the wavelength bins and let $\mathbf I\in\R_{>0}^{N\times Q}$ be the list of stellar spectra: $I_{iq}$ is the brightness per unit area of a patch of type $q$ in bin $i$. A type is a temperature, a surface gravity, a composition and, where available, a position between center and limb. All entries use one common physical scale, so that a hot patch is brighter than a cool one by the correct factor.
+
+The planet covers a fraction $D_0\in[D_0^{\min},D_0^{\max}]\subset(0,1)$ of the stellar disk. We describe the star by area fractions. Let $\mout\in\R_{\ge0}^Q$ hold the fractions of the visible disk covered by each type, so $\mathbf 1^\top\mout = 1$, and let $\mocc$ hold the fractions covered by each type and hidden by the planet. The hidden region is part of the disk, hence $0\le\mocc\le\mout$. With $\mun := \mout-\mocc$ this says that $\mocc,\mun\in\R_{\ge0}^Q$ and
+\[\mathbf 1^\top(\mocc+\mun) = 1, \qquad D_0^{\min}\le\mathbf 1^\top\mocc\le D_0^{\max}. \tag{1}\]
+A planet of constant size blocks the fraction
+\[\Dmod(\lambda_i) \;=\; \frac{F_{\mathrm{occ},i}}{F_{\mathrm{out},i}} \;=\; \frac{(\mathbf I\mocc)_i}{(\mathbf I(\mocc+\mun))_i} \tag{2}\]
+of the light in bin $i$. We call a pair $(\mocc,\mun)$ with (1) a \emph{mixture}.
+
+The common scale matters. As an example we take one bin with two types of brightness $1$ and $4$, and let the planet hide $10\%$ of the area, all of it of the bright type, while the rest of the disk is of the dark type. The depth is $0.4/(0.9+0.4) = 4/13$, but the model would give $0.10$ if both spectra were first normalized to mean one.
+
+For the question whether \emph{some} mixture fits, however, the scale of a single spectrum does not matter as long as the area of the planet is free. If we multiply column $q$ of $\mathbf I$ by a positive constant and divide both of its weights, in $\mocc$ and in $\mun$, by it, then (2) does not change, and after division by a common factor the new weights are again a mixture, with another hidden area. So an exclusion for every planet size depends only on the shapes of the stellar spectra, not on their brightness calibration. The range from $10^{-6}$ to $1-10^{-6}$ that we use below is free in this sense. For WASP-39b and the wide list of Section~6.1, every mixture within seven error bars of the depth at $4.28\um$ hides between $0.7\%$ and $7\%$ of the disk.
+
+Our mixtures are more general than real stars in one respect: in (1) we do not ask which patches a straight strip can reach. This makes an exclusion stronger, since we also exclude impossible configurations.
+
+\subsection{Linear inequalities and certificates} Fix a tolerance $t\ge0$. Since $F_{\mathrm{out},i}>0$, we may multiply $|D_{\mathrm{obs},i}-D_{\mathrm{model},i}|\le t\sigma_{D,i}$ by $F_{\mathrm{out},i}$. The quotient (2) disappears, and we obtain two linear inequalities for each bin:
+\[\big(D_{\mathrm{obs},i}-1-t\sigma_{D,i}\big)(\mathbf I\mocc)_i + \big(D_{\mathrm{obs},i}-t\sigma_{D,i}\big)(\mathbf I\mun)_i \;\le\; 0, \tag{3a}\]
+\[-\big(D_{\mathrm{obs},i}-1+t\sigma_{D,i}\big)(\mathbf I\mocc)_i - \big(D_{\mathrm{obs},i}+t\sigma_{D,i}\big)(\mathbf I\mun)_i \;\le\; 0. \tag{3b}\]
+Such a step is familiar from linear-fractional programming (Charnes \& Cooper 1962), and it is the reason why we measure a mixture by its worst bin. The sum of squared residuals is in general not convex in the mixture (see the remark after the proof), so a local search need not find its smallest value.
+
+The system (1), (3a), (3b) may have no solution, and that is the interesting case. To treat all cases by one program we add a slack $s$ to the $2N$ inequalities.
+
+\begin{namedthm}{Theorem 1}[All starspot mixtures at once]
+Let $\mathbf I\in\R_{>0}^{N\times Q}$, $\sigma_{D,i}>0$ and $0<D_0^{\min}\le D_0^{\max}<1$. For $t\ge0$ let $s^*(t)$ be the minimum of $s\ge0$ over all mixtures $(\mocc,\mun)$ with
+\[\big|(D_{\mathrm{obs},i}-1)(\mathbf I\mocc)_i + D_{\mathrm{obs},i}(\mathbf I\mun)_i\big| \;\le\; t\,\sigma_{D,i}(\mathbf I(\mocc+\mun))_i + s\,\bar F_i \qquad(1\le i\le N),\]
+where $\bar F_i = \frac1Q\sum_q I_{iq}$. Then:
+\begin{enumerate}
+\item This linear program always has a solution, its minimum is attained, and it equals the maximum of the dual program.
+\item Some mixture satisfies $|D_{\mathrm{obs},i}-D_{\mathrm{model},i}|\le t\sigma_{D,i}$ in all bins if and only if $s^*(t)=0$. This holds exactly for $t\ge\ts$, where $\ts := \inf\{t\ge0 : s^*(t)=0\}$, and the infimum is attained.
+\item If $s^*(t)>0$, there are multipliers $\mathbf y^+,\mathbf y^-\in\R_{\ge0}^N$, $y_{\mathrm{hi}},y_{\mathrm{lo}}\ge0$ and $v\in\R$ such that for all $q$
+\begin{align*}
+&\textstyle\sum_i\big[y_i^+(D_{\mathrm{obs},i}-1-t\sigma_{D,i}) - y_i^-(D_{\mathrm{obs},i}-1+t\sigma_{D,i})\big]I_{iq} + y_{\mathrm{hi}} - y_{\mathrm{lo}} + v \;\ge\; 0,\\
+&\textstyle\sum_i\big[y_i^+(D_{\mathrm{obs},i}-t\sigma_{D,i}) - y_i^-(D_{\mathrm{obs},i}+t\sigma_{D,i})\big]I_{iq} + v \;\ge\; 0,\\
+&\,y_{\mathrm{hi}}D_0^{\max} - y_{\mathrm{lo}}D_0^{\min} + v \;<\; 0 .
+\end{align*}
+Conversely, any such multipliers prove that no mixture stays within $t\sigma_D$ of the observed depths in all bins.
+\end{enumerate}
+\end{namedthm}
+
+We call the multipliers in (3) a \emph{certificate}. They are a solution of the dual program. A positive weight $y_i^+$ belongs to a bin in which the mixtures tend to be too low, and a positive $y_i^-$ to one in which they tend to be too high. The inequalities say that, weighted in this way, every spectrum of the list errs on the same side, so no mixture can repair all these bins at once. If the data and $t$ are rational, the dual program has a rational optimal solution, and so there is a rational certificate. To check it, we need only finitely many additions, multiplications and comparisons, and we do them in exact arithmetic, so that no rounding error can enter. For the proof it does not matter how the multipliers were found.
+
+\begin{proof}
+(1) Put $D_0 = \frac12(D_0^{\min}+D_0^{\max})$, $\mocc = (D_0/Q)\mathbf 1$ and $\mun = ((1-D_0)/Q)\mathbf 1$. This is a mixture, and it satisfies the constraints once $s$ is large enough. Since $s\ge0$, the program is bounded below. A linear program that is feasible and bounded attains its minimum, and the minimum equals the maximum of the dual program.
+
+(2) For $s=0$ the constraints are (3a) and (3b), and these are equivalent to $|D_{\mathrm{obs},i}-D_{\mathrm{model},i}|\le t\sigma_{D,i}$ as $F_{\mathrm{out},i}>0$. Mixtures form a compact set on which
+\[\max_i|D_{\mathrm{obs},i}-D_{\mathrm{model},i}|/\sigma_{D,i}\]
+is continuous. It attains its minimum, and this minimum is $\ts$. For larger $t$ the same mixture still works.
+
+(3) Written out, the dual program maximizes $w - y_{\mathrm{hi}}D_0^{\max} + y_{\mathrm{lo}}D_0^{\min}$ over multipliers that satisfy the first two displayed inequalities with $v=-w$, together with $\sum_i(y_i^++y_i^-)\bar F_i\le1$. By (1) its maximum is $s^*(t)$. If $s^*(t)>0$, a maximizer satisfies the third inequality as well.
+
+For the converse, suppose that a mixture satisfies (3a) and (3b). We multiply the first displayed inequality by $\mu_{\mathrm{occ},q}$ and the second by $\mu_{\mathrm{unocc},q}$ and sum over $q$. By (3a) and (3b) the terms with $y_i^\pm$ add up to a number $\le0$, so with (1)
+\[0 \;\le\; (y_{\mathrm{hi}}-y_{\mathrm{lo}})\,\mathbf 1^\top\mocc + v \;\le\; y_{\mathrm{hi}}D_0^{\max} - y_{\mathrm{lo}}D_0^{\min} + v \;<\; 0,\]
+a contradiction.
+\end{proof}
+
+\begin{remark}[Squared residuals]
+The function $\sum_i(D_{\mathrm{obs},i}-F_{\mathrm{occ},i}/F_{\mathrm{out},i})^2/\sigma_{D,i}^2$ is in general not convex. One bin suffices: for $\mathbf I=(1,2)$, $\mocc=(\frac12,0)$, $\mun=(\frac{1-x}2,\frac x2)$ and $\Dobs=1$ the squared residual is $(1-\frac1{2+x})^2$, whose second derivative $(-2-4x)/(2+x)^4$ is negative on $[0,1]$.
+\end{remark}
+
+\subsection{Offsets, light curves and conditions on the star}\label{sec:robust} A certificate can cover more than the plain model (2).
+
+\smallskip\noindent\emph{Offsets between channels.} Suppose that all bins of channel $m$ are shifted by an unknown amount $\delta_m$ with $|\delta_m|\le\Delta_m$, while one reference channel has no shift. We split the range of each offset into short intervals with center $a_m$ and half-width $b_m$, and consider the offsets with $|\delta_m-a_m|\le b_m$ for all $m$. If a mixture satisfies $|D_{\mathrm{obs},i}-\delta_{m(i)}-D_{\mathrm{model},i}|\le t\sigma_{D,i}$ for one of these offsets and some $t>0$, then
+\[\big|(D_{\mathrm{obs},i}-a_{m(i)}) - D_{\mathrm{model},i}\big| \;\le\; t\Big(\sigma_{D,i}+\frac{b_{m(i)}}t\Big).\]
+So Theorem~1, applied to the depths $D_{\mathrm{obs},i}-a_{m(i)}$ with the wider error bars $\sigma_{D,i}+b_{m(i)}/t$, excludes this whole cell of offsets with a single certificate. We refine the intervals until every cell has one.
+
+\smallskip\noindent\emph{Published depths.} The quotient (2) gives the blocked fraction at one moment of the transit. A published depth comes from a fit to the whole transit, in which the limb darkening of the star is modelled. The standard formula for the effect of spots on such depths (Rackham et al.~2018) uses spectra averaged over the disk. If the strip crossed by the planet contains the types $j$ in proportions $g_j$ and the disk contains them in proportions $f_j$, it reads
+\[D(\lambda_i) \;=\; D_0\,\frac{\sum_jg_jS_{ij}}{\sum_jf_jS_{ij}}, \qquad S_{ij} = \sum_aw_aI_{i,(j,a)},\]
+where $a$ runs over the positions between center and limb and $w_a\ge0$ are the fixed weights of the disk average, $\sum_aw_a=1$. This is a special case of (2): take $\mu_{\mathrm{occ},(j,a)}=D_0g_jw_a$ and $\mu_{\mathrm{out},(j,a)}=f_jw_a$. (SPHINX spectra are disk averages already, so for them there is one position $a$, with weight $1$.) Here $D_0g_j\le f_j$, since the strip is a part of the disk and at least as large as the planet. A certificate for the list $\mathbf I$ therefore also excludes the standard formula, for every number of components from the list. It does not cover errors of the light-curve fit itself, such as wrong limb darkening or unnoticed spot crossings.
+
+\smallskip\noindent\emph{Conditions on the star.} Suppose that we accept only stars with $\sum_qr_q\,\mu_{\mathrm{out},q}\le0$ for given numbers $r_q$. For example, let $r_q=1-p$ for the types cooler than $3000$~K and $r_q=-p$ for all others. Then the condition says that the cool types cover at most the fraction $p$ of the disk. It adds one row to the linear program and one multiplier $y_\star\ge0$ to the certificate: in Theorem~1(3) we add $y_\star r_q$ to the left side of each of the first two inequalities. The proof of the converse stays the same, since the new terms add up to $y_\star\sum_qr_q\,\mu_{\mathrm{out},q}\le0$.
+
+\smallskip\noindent\emph{Errors of the stellar models.} Suppose that the true stellar spectra differ from the list, and that this changes each modelled depth by at most $\eta\sigma_{D,i}$. By the triangle inequality, the exclusion at tolerance $t$ still holds at tolerance $t-\eta$. For WASP-39b and the wide list, without offsets, we may take $t=6.1$. The exclusion at $5$ thus survives errors up to $1.1$ error bars in every bin, which is about half a percent of the depth.
+
+\section{The atmosphere model and instrument offsets}
+
+\subsection{Radius and abundances} Now let the planet have an atmosphere. We write $r(\lambda)=R_p(\lambda)/R_\star$ for the planet's radius and $h=H/R_\star>0$ for the scale height, both in units of the stellar radius. In an isothermal atmosphere the radius grows like the logarithm of the opacity (Lecavelier des Etangs et al.~2008; Heng \& Kitzmann 2017):
+\[r(\lambda_i) \;=\; r_0 + h\ln\!\left(\sum_{j=1}^M\sum_{p,t}c_{j,p,t}\,\sigma_j(\lambda_i;P_p,T_t) + \sum_{\ell=1}^{L_{\mathrm{cond}}}\sum_{k=1}^{K_a}\nu_{\ell,k}\,Q_{\mathrm{ext}}\big(a_k,\lambda_i;m_\ell(\lambda_i)\big) + \kappa_{\mathrm{deck}}\right). \tag{4}\]
+Here $\sigma_j$ is the cross-section of molecule $j$ at pressure $P_p$ and temperature $T_t$, $Q_{\mathrm{ext}}$ is the extinction efficiency of grains of radius $a_k$ made of material $\ell$ with complex refractive index $m_\ell$, and $\kappa_{\mathrm{deck}}$ is a gray opacity. The weights $\mathbf c,\boldsymbol\nu,\kappa_{\mathrm{deck}}\ge0$ are free, and the logarithm has a positive argument.
+
+It is well known that the reference radius and the abundances cannot be determined separately. In (4) this is an exact symmetry.
+
+\begin{namedthm}{Theorem 2A}[Exact symmetry of (4)]
+For every $\Delta r\in\R$ the change
+\[(r_0,\,\mathbf c,\,\boldsymbol\nu,\,\kappa_{\mathrm{deck}}) \;\mapsto\; \big(r_0+\Delta r,\; e^{-\Delta r/h}\mathbf c,\; e^{-\Delta r/h}\boldsymbol\nu,\; e^{-\Delta r/h}\kappa_{\mathrm{deck}}\big) \tag{5}\]
+leaves $r(\lambda_i)$ unchanged for all $i$. It keeps the weights nonnegative, their ratios fixed, and zero weights zero.
+\end{namedthm}
+
+\begin{proof}
+The factor $e^{-\Delta r/h}$ comes out of the logarithm as $-\Delta r$ and cancels the change of $r_0$.
+\end{proof}
+
+This is a statement about (4), where all weights are independent. In a self-consistent atmosphere the symmetry is broken, for instance because collision-induced absorption grows with the square of the density.
+
+\subsection{Offsets} In a spectrum put together from several detectors or visits, each part may be shifted by an unknown amount. After exponentiation such shifts are linear variables too.
+
+\begin{namedthm}{Theorem 2B}[Offsets become linear]
+Suppose that $r_{\mathrm{obs}}(\lambda_i)+\Delta r_{m(i)} = r(\lambda_i)$, where $m(i)\in\{0,\dots,M_{\mathrm{inst}}-1\}$ is the channel of bin $i$, $\Delta r_0=0$ and $|\Delta r_m|\le\delta_{r,m}$. Fix a constant $\bar r$ and put $y_i^{\mathrm{raw}}(h) := \exp((r_{\mathrm{obs}}(\lambda_i)-\bar r)/h)$ and $\alpha_m := e^{\Delta r_m/h}$. Then (4) holds without species $m^*$, for some $r_0$ and some offsets, if and only if the linear system
+\[\alpha_{m(i)}\,y_i^{\mathrm{raw}}(h) \;=\; \sum_{j\ne m^*}\sum_{p,t}c_{j,p,t}\,\sigma_j(\lambda_i;P_p,T_t) + \sum_{\ell,k}\nu_{\ell,k}\,Q_{\mathrm{ext}}(a_k,\lambda_i;m_\ell) + \kappa_{\mathrm{deck}} \tag{6}\]
+has a solution with $\mathbf c,\boldsymbol\nu,\kappa_{\mathrm{deck}}\ge0$, $\alpha_0=1$ and $e^{-\delta_{r,m}/h}\le\alpha_m\le e^{\delta_{r,m}/h}$.
+\end{namedthm}
+
+\begin{proof}
+We subtract $\bar r$ from $r_{\mathrm{obs}}(\lambda_i)+\Delta r_{m(i)}=r(\lambda_i)$, divide by $h$ and exponentiate. The left side becomes $\alpha_{m(i)}y_i^{\mathrm{raw}}(h)$. On the right side the factor $e^{(r_0-\bar r)/h}$ is absorbed into the weights by Theorem~2A. For the converse we read these steps backwards, with $\Delta r_m = h\ln\alpha_m$ and $r_0=\bar r$.
+\end{proof}
+
+Published offsets are usually shifts of the depth, $|\Delta D_m|\le\Delta D_{\max}$, not of the radius. Let $D_{\mathrm{base},i}$ be the model depth before the shift, so that $|D_{\mathrm{obs},i}-(D_{\mathrm{base},i}+\Delta D_{m(i)})|\le t\sigma_{D,i}$. Then
+\[D_{\mathrm{base},i} \in \big[D_{\mathrm{obs},i}-t\sigma_{D,i}-\Delta D_{\max},\; D_{\mathrm{obs},i}+t\sigma_{D,i}+\Delta D_{\max}\big].\]
+In the linear program for atmospheres we use this wider interval for every bin of a shifted channel. This allows even a different shift in each bin, so an exclusion remains valid.
+
+\section{Clouds, uneven limbs and noise}
+
+\subsection{The sharp cloud bound} Consider an opaque gray cloud deck at radius $R_{\mathrm{cloud}}$ under an isothermal atmosphere with $H\ll R_{\mathrm{cloud}}$, in which all absorbers have the same scale height $H$. Let $\tau(\lambda)>0$ be the optical depth along the line of sight that grazes the deck. At height $z$ above the deck the optical depth is $\tau e^{-z/H}$, and with $u=\tau e^{-z/H}$ the transit radius is
+\[R_{\mathrm{eff}}(\lambda)-R_{\mathrm{cloud}} \;=\; H\int_0^{\tau(\lambda)}\frac{1-e^{-u}}u\,du \;=\; H\Ein(\tau(\lambda)), \qquad \Ein(\tau) = \ln\tau+\gamma_E+E_1(\tau), \tag{7}\]
+as in Heng \& Kitzmann (2017). Here $E_1(\tau)=\int_\tau^\infty e^{-u}\,du/u$.
+
+The logarithm of a sum in (4) suggests the simpler formula $H\ln(1+\eg\tau)$, in which the deck contributes the $1$. The two agree at $\tau=0$ and have the same asymptote $\ln\tau+\gamma_E$ for large $\tau$. The next theorem gives their exact distance (Figure~\ref{fig:knee}). For a planet like WASP-39b, with radius $0.146\,R_\star$ and $H=0.0014\,R_\star$, the largest distance corresponds to about $90\ppm$ in the transit depth, which is close to one error bar.
+
+Before we state it, we exponentiate (7). Put $\kappa_{\mathrm{cloud}} := \exp((R_{\mathrm{cloud}}/R_\star-\bar r)/h)$, $\tau_{\mathrm{lift}} := \kappa_{\mathrm{cloud}}\tau$ and $\Phi(\tau) := e^{\Ein(\tau)}$. If the model radius fits the observation after an offset, then
+\[\alpha_{m(i)}\,y_i^{\mathrm{raw}}(h) \;=\; \kappa_{\mathrm{cloud}}\,\Phi\big(\tau_{\mathrm{lift}}(\lambda_i)/\kappa_{\mathrm{cloud}}\big),\]
+and $\tau_{\mathrm{lift}}$ is a nonnegative combination of cross-sections, with free weights.
+
+\begin{namedthm}{Theorem 3A}[The sharp cloud constant]\leavevmode
+\begin{enumerate}
+\item Let $g(\tau) := \ln(1+\eg\tau)-\Ein(\tau)$ for $\tau\ge0$. Then $g\ge0$, $g(0)=0$ and $g(\tau)\to0$ as $\tau\to\infty$. The function $g$ has a unique maximum, at the unique positive root $\tau_*$ of $e^\tau = 1+\eg\tau$, that is,
+\[\tau_* \;=\; -e^{-\gamma_E} - W_{-1}\!\Big(-e^{-\gamma_E}e^{-e^{-\gamma_E}}\Big) \;\approx\; 1.061413995278498, \tag{8}\]
+where $W_{-1}$ is the lower branch of the Lambert $W$ function. Hence for all $\tau\ge0$
+\[0 \;\le\; \ln(1+\eg\tau)-\Ein(\tau) \;\le\; \dk \;=\; \tau_*-\Ein(\tau_*) \;\approx\; 0.226485529999771. \tag{9}\]
+Every cloud deck as in (7) therefore satisfies the two linear inequalities
+\[e^{-\dk}\big(\kappa_{\mathrm{cloud}}+\eg\tau_{\mathrm{lift}}(\lambda_i)\big) \;\le\; \alpha_{m(i)}\,y_i^{\mathrm{raw}}(h) \;\le\; \kappa_{\mathrm{cloud}}+\eg\tau_{\mathrm{lift}}(\lambda_i), \tag{10}\]
+where $e^{-\dk} = 0.797330879607525\ldots$, and equality holds on the left for $\tau=\tau_*$.
+\item The function $\Phi=e^{\Ein}$ is strictly increasing and strictly convex on $(0,\infty)$:
+\[\Phi'(\tau) = \Phi(\tau)\frac{1-e^{-\tau}}\tau > 0, \qquad \Phi''(\tau) = \frac{\Phi(\tau)e^{-\tau}}{\tau^2}\big(\tau-1+e^{-\tau}\big) > 0. \tag{11}\]
+For $\kappa_{\mathrm{cloud}}>0$ and $\tau_{\mathrm{lift}}\ge0$ we have
+\[\kappa_{\mathrm{cloud}}\Phi(\tau_{\mathrm{lift}}/\kappa_{\mathrm{cloud}}) \;=\; \max_{u\ge0}\big\{(\Phi(u)-u\Phi'(u))\,\kappa_{\mathrm{cloud}} + \Phi'(u)\,\tau_{\mathrm{lift}}\big\},\]
+with $\Phi'(0)=1$. Any finite set of values $u$ gives linear lower bounds that can be added to (10) in a linear program.
+\end{enumerate}
+\end{namedthm}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.74\textwidth]{fig3_knee.pdf}
+\caption{The sharp cloud bound of Theorem~3A. Top: the exact radius $\Ein(\tau)$ (green) and the simple formula $\ln(1+\eg\tau)$ (blue), in units of the scale height. The shaded band has height $\dk$, and the exact radius never leaves it. Bottom: their difference, which is largest at $\tau_*$.}
+\label{fig:knee}
+\end{figure}
+
+\begin{proof}
+(1) We differentiate and obtain
+\[g'(\tau) \;=\; \frac{\eg}{1+\eg\tau}-\frac{1-e^{-\tau}}\tau \;=\; \frac{e^{-\tau}\,\psi(\tau)}{\tau(\tau+e^{-\gamma_E})}, \qquad \psi(\tau) := \tau+e^{-\gamma_E}-e^{-\gamma_E}e^\tau.\]
+Here $\psi(0)=0$ and $\psi'(\tau) = 1-e^{\tau-\gamma_E}$ is positive for $\tau<\gamma_E$ and negative for $\tau>\gamma_E$. So $\psi$ is positive on an interval $(0,\tau_*)$ and negative beyond it, where $\tau_*>\gamma_E$ is its only positive zero. Thus $g$ increases up to $\tau_*$ and then decreases. Since $g(0)=0$, and $g(\tau)\to0$ as $\tau\to\infty$ by (7), we have $g\ge0$, and the maximum is $g(\tau_*)$.
+
+The equation $\psi(\tau_*)=0$ says that $e^{\tau_*}=1+\eg\tau_*$, hence $g(\tau_*)=\tau_*-\Ein(\tau_*)$. With $w=-\tau_*-e^{-\gamma_E}$ it reads
+\[we^w \;=\; -e^{-\gamma_E}e^{-e^{-\gamma_E}}.\]
+Since $w<-\gamma_E-e^{-\gamma_E}<-1$, the solution lies on the branch $W_{-1}$ (Corless et al.~1996). This proves (8) and (9). We exponentiate (9) at $\tau=\tau_{\mathrm{lift}}/\kappa_{\mathrm{cloud}}$, multiply by $\kappa_{\mathrm{cloud}}$ and obtain (10).
+
+(2) From $(\ln\Phi)' = (1-e^{-\tau})/\tau$ we have
+\[\frac{\Phi''}\Phi \;=\; \Big(\frac{1-e^{-\tau}}\tau\Big)^2 + \frac{\tau e^{-\tau}-(1-e^{-\tau})}{\tau^2} \;=\; \frac{e^{-\tau}(\tau-1+e^{-\tau})}{\tau^2},\]
+which is positive since $e^{-\tau}>1-\tau$ for $\tau>0$. A convex function is the maximum of its tangents. For $\Phi$ at the point $\tau_{\mathrm{lift}}/\kappa_{\mathrm{cloud}}$, multiplied by $\kappa_{\mathrm{cloud}}$, this is the last formula.
+\end{proof}
+
+The hypothesis of a common scale height is needed. Collision-induced absorption grows with the square of the density and has scale height about $H/2$. When such absorption dominates, the radius can lie below the slab (10), and only the wider bounds of Theorem~3B(1) apply. Our linear programs treat all opacities with one scale height, and this is a modelling choice.
+
+\subsection{Varying scale height and many sectors} The next theorem drops two idealizations: the constant temperature along the vertical, and the symmetry around the planet's limb.
+
+\begin{namedthm}{Theorem 3B}[Uneven atmospheres]\leavevmode
+\begin{enumerate}
+\item Let $R_{\mathrm{eff}}(\lambda)-R_{\mathrm{bot}} = \int_{R_{\mathrm{bot}}}^\infty(1-e^{-\tau(z,\lambda)})\,dz$, where $\tau(\cdot,\lambda)$ is differentiable and strictly decreasing from $\tau_{\mathrm{bot}}(\lambda)$ to $0$, and let $H_\tau := (-\partial_z\ln\tau)^{-1}$. If $0<H_{\tau,\min}\le H_\tau(z,\lambda)\le H_{\tau,\max}<\infty$ for all $z\ge R_{\mathrm{bot}}$, then
+\[H_{\tau,\min}\Ein(\tau_{\mathrm{bot}}(\lambda)) \;\le\; R_{\mathrm{eff}}(\lambda)-R_{\mathrm{bot}} \;\le\; H_{\tau,\max}\Ein(\tau_{\mathrm{bot}}(\lambda)). \tag{12}\]
+\item Divide the limb into $M\in[1,\infty]$ sectors with weights $w_\ell\ge0$, $\sum_\ell w_\ell=1$, a common scale height $H$, optical depths $\tau_\ell(\lambda)>0$ and radii $R_\ell=R_{\mathrm{bot}}+H\Ein(\tau_\ell)$, where $R_{\mathrm{bot}}>0$. For $M=\infty$ we replace sums by expectations and $\prod_\ell\tau_\ell^{w_\ell}$ by $\exp(\E_w[\ln\tau])$, and assume that $\E_w[R_\ell^2]$, $\E_w[\tau]$ and $\E_w[|\ln\tau|]$ are finite. Then
+\[\Ein\!\left(\prod_\ell\tau_\ell(\lambda)^{w_\ell}\right) \;\le\; \sum_\ell w_\ell\Ein(\tau_\ell(\lambda)) \;\le\; \Ein\!\left(\sum_\ell w_\ell\tau_\ell(\lambda)\right), \tag{13}\]
+and for the mean radius $R_{\mathrm{arith}} = \sum_\ell w_\ell R_\ell$
+\[\exp\big((R_{\mathrm{arith}}-R_{\mathrm{bot}})/H\big) \;=\; \prod_\ell\Phi(\tau_\ell)^{w_\ell} \;\le\; \sum_\ell w_\ell\Phi(\tau_\ell) \;\le\; 1+\eg\sum_\ell w_\ell\tau_\ell .\]
+The transit depth is $D_{\mathrm{eff}}=(R_{\mathrm{RMS}}/R_\star)^2$ with $R_{\mathrm{RMS}}^2 = \sum_\ell w_\ell R_\ell^2$, and
+\[R_{\mathrm{arith}} \;\le\; R_{\mathrm{RMS}} \;\le\; R_{\mathrm{arith}}+\frac{\Var_w(R_\ell)}{2R_{\mathrm{bot}}}.\]
+So the lower bound in (13) holds for the transit depth as well, and the upper bound holds up to this variance term.
+\end{enumerate}
+\end{namedthm}
+
+In the proof, which is in Appendix~E, we substitute the optical depth for the height in (1) and use Jensen's inequality in (2).
+
+\subsection{The linear program for atmospheres, and noise} With (10) we can exclude cloudy atmospheres at a tolerance $t$. This works in one direction only: if the program below has a solution, an atmosphere that fits need not exist. For a fixed scale height $h$ we collect the opacities in a matrix $\mathbf K\ge0$: one column of ones for the deck, and one column for each cross-section and each kind of grain, with the factor $\eg$ absorbed into the weights. The deck column gives every row a positive entry. The weights form a vector $\mathbf c\ge0$, and $(\mathbf K\mathbf c)_i = \kappa_{\mathrm{cloud}}+\eg\tau_{\mathrm{lift}}(\lambda_i)$. To exclude a molecule we delete its columns. The entries of such a system range over many powers of ten, and the theorem contains the rescaling that makes it solvable.
+
+\begin{namedthm}{Theorem 3C}[Linear program for cloudy atmospheres]
+For each bin let $[D_i^-,D_i^+]$ be the interval of depths allowed at tolerance $t$, widened by $\Delta D_{\max}$ on shifted channels.
+\begin{enumerate}
+\item If $D_i^+\le0$ for some $i$, no model with positive depths lies in all intervals.
+\item Let $D_i^+>0$ for all $i$, and put $D_{i,\mathrm{phys}}^- := \max(D_i^-,0)$, $D_{i,\mathrm{phys}}^+ := D_i^+$ and $e_i^\pm := \big(\sqrt{D_{i,\mathrm{phys}}^\pm}-\bar r\big)/h$. Suppose that a model has depths $D_i\ge0$ in these intervals, and that the lifted values $\exp((\sqrt{D_i}-\bar r)/h)$ satisfy the bounds of (10), that is, they lie between $e^{-\dk}(\mathbf K\mathbf c)_i$ and $(\mathbf K\mathbf c)_i$. Then
+\[e^{e_i^-} \;\le\; (\mathbf K\mathbf c)_i \;\le\; e^{e_i^+}/e^{-\dk} \qquad(1\le i\le N).\]
+\item Suppose that every column of $\mathbf K$ has a positive entry, and put
+\[s_j := \max_{i:\,K_{ij}>0}(\ln K_{ij}-e_i^+), \qquad r_i^{\mathrm{lo}} := \max\Big(e_i^-,\,\max_{j:\,K_{ij}>0}(\ln K_{ij}-s_j)\Big), \qquad \tilde c_j := e^{s_j}c_j .\]
+Then the matrices with entries
+\[\tilde M_{ij}^{\mathrm{hi}} := \exp\!\big(\ln K_{ij}-e_i^+-s_j\big), \qquad \tilde M_{ij}^{\mathrm{lo}} := \exp\!\big(\ln K_{ij}-r_i^{\mathrm{lo}}-s_j\big), \tag{14}\]
+and entry $0$ where $K_{ij}=0$, have all entries in $[0,1]$, and the system in \textup{(2)} is equivalent to
+\[e^{-\dk}(\tilde{\mathbf M}^{\mathrm{hi}}\tilde{\mathbf c})_i \;\le\; 1, \qquad -(\tilde{\mathbf M}^{\mathrm{lo}}\tilde{\mathbf c})_i \;\le\; -\exp\!\big(e_i^--r_i^{\mathrm{lo}}\big) \in [-1,0], \qquad \tilde{\mathbf c}\ge\mathbf 0. \tag{14b}\]
+\item If $\mathbf u,\mathbf v\in\R_{\ge0}^N$ satisfy $e^{-\dk}\,\mathbf K^\top\mathbf u\ge\mathbf K^\top\mathbf v$ and $\sum_iu_ie^{e_i^+}<\sum_iv_ie^{e_i^-}$, the system in \textup{(2)} has no solution $\mathbf c\ge0$.
+\end{enumerate}
+Parts \textup{(2)--(4)} remain true if $e^{-\dk}$ is replaced throughout by any smaller positive number.
+\end{namedthm}
+
+Appendix~E contains the proof. We write $\tslab$ for the smallest $t$ at which the system is solvable for some scale height of a given grid. In Appendix~B we describe how we enclose $\tslab$ between verified bounds.
+
+Our last theorem concerns the noise. The distance from a noisy spectrum to a \emph{fixed} cone of models concentrates sharply around its mean.
+
+\begin{namedthm}{Theorem 4}[Noise and a fixed cone]
+Let $\mathcal K\subset\R^N$ be a nonempty closed convex cone, let $\boldsymbol\mu_0\in\mathcal K$, and let $\boldsymbol\varepsilon\sim\mathcal N(\mathbf 0,\mathbf R)$ with a positive definite correlation matrix $\mathbf R$. Then $\dist(\boldsymbol\mu_0+\boldsymbol\varepsilon,\mathcal K)\le\dist(\boldsymbol\varepsilon,\mathcal K)$, and for all $t\ge0$
+\[\mathbb P\Big(\dist(\boldsymbol\mu_0+\boldsymbol\varepsilon,\mathcal K)\ge\E[\dist(\boldsymbol\varepsilon,\mathcal K)]+t\Big) \;\le\; \exp\!\left(-\frac{t^2}{2\lambda_{\max}(\mathbf R)}\right). \tag{15}\]
+If $\mathbf R$ is the identity, then $\E[\dist(\boldsymbol\varepsilon,\mathcal K)]\le\sqrt N$. If $R_{ij}=\rho^{|i-j|}$ with $0\le\rho<1$, then $\lambda_{\max}(\mathbf R)\le(1+\rho)/(1-\rho)$.
+\end{namedthm}
+
+The proof in Appendix~E uses the Gaussian concentration inequality of Borell (1975) and Tsirelson, Ibragimov \& Sudakov (1976). The bound $\sqrt N$ holds for every correlation matrix $\mathbf R$, because $\E\|\boldsymbol\varepsilon\|_2^2$ is the trace of $\mathbf R$, which is $N$.
+
+For independent noise and $t=5$ the right side of (15) is $e^{-12.5}\approx3.7\times10^{-6}$. This does not apply to a comparison of two fits with free scale heights and offsets. There the usual $\chi^2$ law fails, because parameters may lie on the boundary (Self \& Liang 1987), so we use simulations.
+
+\section{Data, methods and checks}
+
+\subsection{Data} We use sixteen published transmission spectra of twelve planets, listed in Table~\ref{tab:results}. They come from public archives, with the published depths and error bars. The three spectra of GJ~486b are three reductions of the same observations, named after the software (Eureka!, FIREFLy, Tiberius). The two spectra of WASP-39b, G395H alone and G395H with MIRI, share the data of the G395H range. In Section~6.1 we also test the spectra of WASP-39b by Carter et al.~(2024), which come from another reduction and include three more transits.
+
+For planets of M~dwarfs the stellar list consists of $42$ SPHINX model spectra (Iyer et al.~2023): the temperatures from $2000$ to $4000$~K in steps of $100$~K, once with $\log g=5.0$ and solar composition, and once with $\log g=4.5$ and metallicity $+0.25$. For the hotter stars TOI-836, WASP-17, WASP-39 and WASP-107 it consists of $65$ Kurucz model intensities: the temperatures from $3500$ to $6500$~K in steps of $250$~K, each at the five positions $\mu\in\{1.0,0.8,0.6,0.4,0.2\}$, at solar composition and $\log g=4.5$ (Wakeford \& Grant 2022). We call these the standard lists. Each list is divided by one common number, so all brightness ratios are preserved. Stellar spectra and opacities are interpolated at the centers of the observed bins, not averaged over the bins.
+
+The wider lists of Section~6.1 join the Kurucz list with SPHINX spectra on one physical scale (Appendix~A). The opacities of gases and grains are also described in Appendix~A.
+
+\subsection{Two kinds of numbers} Some of our numbers are proved, and others come from fits.
+
+\smallskip\noindent\emph{Proved, for the given data and lists.} We enclose each value $\ts$ between a certificate and an explicit mixture. If a certificate in the sense of Theorem~1(3) exists at tolerance $t$, then $\ts>t$. If an explicit mixture has worst deviation $t$, then $\ts\le t$. The multipliers and mixtures come from a linear programming solver (Huangfu \& Hall 2018). Every certificate is then checked with exact fractions. The two bounds differ by at most $2\cdot10^{-4}$ in every case. For the program of Theorem~3C, which contains exponentials, we use directed rounding with $60$ digits (Appendix~B).
+
+\smallskip\noindent\emph{Fitted.} For the total misfit of the starspots we also fit (2) by least squares, with the same offsets as for the atmosphere. This problem is in general not convex, so we start from at least $20$ mixtures and keep the best fit. Its $\chi^2$ is an upper bound for the smallest one. A second program with another method reached the same values for all sixteen spectra. (In the first two versions of this paper these fits had not converged. Their values were too large, and one conclusion in Section~7 was wrong.) We report $\chi^2/N$ and the number $Z_{\mathrm{exc}}=\sqrt{\chi^2}-\sqrt N$. To judge a single molecule we compare two nonlinear least-squares fits of the exact formula (7), with and without the molecule, and report the improvement $\sdc$, where $\Delta\chi^2$ is the difference between their values of $\chi^2$. We also report a rescaled value, in which $\Delta\chi^2$ is divided by $\max(1,\chi^2/N)$ of the full model, since a poor overall fit makes improvements look too significant. The fits are local optimizations, and we do not convert $\sdc$ into a number of standard deviations. For the molecules in Table~\ref{tab:null} we compare with simulated spectra (Section~5.3). Our threshold of $5$ was set before the analysis.
+
+\subsection{Checks and simulations} We ran the fits on simulated spectra that do not contain the molecule in question. For each of three cases we drew $200$ spectra with independent noise and $200$ with correlated noise ($\rho=0.25$) and treated them exactly like the real one. Altogether these are $1{,}200$ simulated spectra with $2{,}000$ evaluations, and none of the evaluations exceeded $5$. In $70$ further tests with starspots, clouds, uneven limbs and artificial detector steps, no false signal above $5$ occurred either. Appendix~C contains the distributions.
+
+\section{Results for sixteen spectra}
+
+\subsection{Starspots alone} Table~\ref{tab:results} gives $\ts$ for all sixteen spectra, each with the standard list for its star. The column ``flat'' shows how far the best constant depth misses. This is the case of a star without spots, once limb darkening is corrected. Three values of $\ts$ exceed $5$.
+
+The column ``offsets'' answers the question whether an unknown shift between detectors could rescue the starspots. For the three spectra with $\ts>5$ we kept the standard list, allowed one constant shift for each channel and covered the range of the shifts by cells, as in Section~2.3, with one certificate for each cell. We also allowed every planet area between $10^{-6}$ and $1-10^{-6}$ of the disk. At the tolerance $7.1$ we needed $8$ cells for WASP-39b in the G395H range and $306$ cells for the combined spectrum, which has two shifted channels. For WASP-107b one cell suffices at the tolerance $5.09$. For the other spectra the column gives a certified lower bound, obtained by allowing a separate shift in each bin.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{2.8pt}
+\caption{The starspot test with the standard lists. $N$: number of bins. Flat: largest deviation of the best constant depth, in error bars. $\ts$: largest deviation of the best mixture. Offsets: certified lower bound for $\ts$ if the channels may be shifted by the amounts in Appendix~A (a dash marks spectra from one channel). Last columns: $\chi^2/N$ of the least-squares fits of Section~5.2 with starspots and with an atmosphere, with offsets allowed in both.}\label{tab:results}
+\begin{tabular}{@{}L{1.40in}L{1.72in}rcrrrrr@{}}
+\toprule
+ & & & range & & & & \multicolumn{2}{c}{$\chi^2/N$} \\
+Spectrum & Source & $N$ & ($\mu$m) & flat & $\ts$ & offsets & spots & atm. \\
+\midrule
+\multicolumn{9}{@{}l}{\emph{Planets of M dwarfs, and TOI-836b}}\\
+TRAPPIST-1b, visit 1 & Lim et al.~2023 & 50 & 0.71--2.81 & 2.23 & 1.71 & --- & 0.77 & 0.57 \\
+TRAPPIST-1b, visit 2 & Lim et al.~2023 & 50 & 0.71--2.81 & 2.79 & 1.20 & --- & 0.40 & 0.42 \\
+GJ 486b, Eureka! & Moran et al.~2023 & 110 & 2.87--5.16 & 2.98 & 2.44 & 1.87 & 0.85 & 0.75 \\
+GJ 486b, FIREFLy & Moran et al.~2023 & 46 & 2.85--5.03 & 2.39 & 1.81 & 1.68 & 0.56 & 0.38 \\
+GJ 486b, Tiberius & Moran et al.~2023 & 47 & 2.87--5.12 & 3.21 & 1.87 & 1.53 & 0.97 & 0.54 \\
+LHS 475b & Lustig-Yaeger et al.~2023 & 56 & 2.83--5.14 & 1.88 & 1.60 & 1.48 & 0.81 & 0.55 \\
+L 98-59c & Scarsdale et al.~2024 & 106 & 2.87--5.07 & 2.39 & 1.88 & 1.58 & 0.80 & 0.64 \\
+GJ 357b & Adams Redai et al.~2025 & 53 & 2.88--5.06 & 3.18 & 2.14 & 1.56 & 0.72 & 0.40 \\
+TOI-776b & Alderson et al.~2025 & 106 & 2.87--5.07 & 2.29 & 2.01 & 1.75 & 0.81 & 0.70 \\
+TOI-836b & Alderson et al.~2024 & 106 & 2.87--5.07 & 2.63 & 2.46 & 2.15 & 1.14 & 1.05 \\
+TOI-260b & Meech et al.~2026 & 106 & 2.87--5.07 & 5.17 & 3.05 & 2.34 & 1.46 & 1.06 \\
+K2-18b & Jaziri 2025 & 149 & 0.88--11.88 & 4.00 & 3.26 & 2.72 & 1.54 & 1.34 \\
+\multicolumn{9}{@{}l}{\emph{Giant planets}}\\
+WASP-17b & Grant et al.~2023 & 28 & 5.12--11.88 & 2.29 & 2.16 & --- & 1.15 & 0.31 \\
+WASP-107b & Krishnamurthy et al.~2025 & 127 & 0.61--2.79 & 6.60 & \textbf{5.11} & \textbf{5.09} & 5.94 & 4.30 \\
+WASP-39b, G395H & Alderson et al.~2023 & 114 & 2.77--5.17 & 8.12 & \textbf{7.18} & \textbf{7.10} & 7.30 & 1.70 \\
+\quad with MIRI & same, Powell et al.~2024 & 142 & 2.77--11.88 & 8.12 & \textbf{7.24} & \textbf{7.10} & 6.46 & 2.14 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{WASP-39b.} Figure~\ref{fig:wasp} shows why the starspots fail. The observed depth falls from $2.8$ to $3.7\um$, rises steeply between $4.2$ and $4.3\um$, and falls again. The closest mixture, that is, the one with the smallest worst deviation, rises as well, but too late. Its rise comes from the band of carbon monoxide in cool stellar material, which begins near $4.3\um$, while the band of $\COtwo$ in the planet begins near $4.2\um$. The stellar band also extends beyond $5\um$, so the modelled depth stays high where the observed depth has fallen again. Below $3.7\um$ the mixture misses the slope as well.
+
+The closest mixtures do not look like real stars. For the G395H range and the standard list, $62\%$ of the area hidden by the planet has $3500$~K and the rest $6000$ to $6250$~K, while $63\%$ of the remaining disk shows limb spectra of $4000$ and $4250$~K. With the wide list, the disk of the closest mixture has the mean $T^4$ of a star of about $4000$~K, although WASP-39 has about $5500$~K. Our test allows such stars, which makes the exclusion stronger. If we require, as in Section~2.3, that the mean of $T^4$ is at least that of a star of $5000$~K, then $\ts$ on the wide list rises from $6.16$ to $6.34$ for the G395H range, and it stays above $6.1$ for all shifts up to $150\ppm$. For the combined spectrum it rises from $6.57$ to $6.79$, and it stays above $5.8$ with shifts.
+
+For the G395H spectrum, five bins are enough for a certificate that excludes all mixtures of the wide list at $t=5$. It covers every constant shift up to $150\ppm$ between the two detectors, and every planet size:
+
+\begin{center}\small
+\begin{tabular}{lccccc}
+\toprule
+wavelength ($\mu$m) & 2.832 & 3.640 & 4.275 & 4.335 & 5.108 \\
+detector & NRS1 & NRS1 & NRS2 & NRS2 & NRS2 \\
+\midrule
+observed depth (ppm) & 22330 & 21048 & 22545 & 22739 & 21074 \\
+error bar (ppm) & 96 & 83 & 113 & 126 & 171 \\
+the closest mixture is & too low & too high & too low & too low & too high \\
+weight in the proof & 0.0797 & 0.4090 & 0.2759 & 0.1422 & 0.0930 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallskip
+
+\noindent Appendix~F lists the brightness of the $87$ spectra in these five bins. With it a reader can check the inequalities of Theorem~1(3) directly, so the paper contains the whole proof. The bins at $4.28$ and $4.34\um$ lie in the strong $\COtwo$ band, the feature that Alderson et al.~(2023) attribute to the planet. On the standard list four bins suffice.
+
+Judged by the total misfit, the atmosphere fit of Section~5.2 is much better. For the G395H range it has $\chi^2/N=1.70$, while the best starspot fits, with the same shift allowed, have $7.30$ for the standard list and $6.23$ for the wide list. But the atmosphere fit is not perfect. It misses one bin at $4.20\um$ by $6.8$ error bars, which is more than the $6.16$ of the closest mixture on the wide list. This bin lies on the steep edge of the $\COtwo$ band, and three checks show that it does not weaken the comparison.
+\begin{enumerate}
+\item The fit samples the opacities at the bin centers. With opacities averaged over the bins it has $\chi^2/N=1.24$, and its largest deviation is $4.5$ error bars.
+\item The fit minimizes the sum of squares and ignores the worst bin. If we require in addition that every bin stays within five error bars, still with opacities at the bin centers, we find an atmosphere with $\chi^2/N=2.87$. For the combined spectrum we find one with a $\chi^2/N$ of $4.12$, while the best starspot fits have $6.46$ for the standard list and $4.98$ for the wide list.
+\item The exclusion of starspots does not depend on this bin. Without it $\ts$ keeps its values on the standard list and on the wide list, $7.18$ and $6.16$ for the G395H range and $7.24$ and $6.57$ for the combined spectrum, and starspots remain excluded at $t=5$ with all shifts.
+\end{enumerate}
+So for each of the two spectra some atmosphere passes our test at the tolerance $5$, and no mixture of the wide list does. This is not a matter of more freedom, since the atmosphere model has $166$ nonnegative weights and a mixture of the wide list has $174$, two for each stellar spectrum. These atmospheres show only that the test can be passed, and their composition should not be read as a measurement.
+
+For the combined spectrum we use one mixture for observations at different times, although starspots change. The result for the G395H range does not need this assumption.
+
+\emph{Wider and thinner lists.} A certificate holds for its list only. For the three observed spectra with $\ts>5$ we therefore changed the list in both directions (Table~\ref{tab:lists}). First we kept only every second or every fourth temperature of the Kurucz list. Then we took the full Kurucz list and added all SPHINX spectra from a lowest temperature on, which we moved down from $3500$ to $2000$~K. More spectra allow more mixtures, so $\ts$ cannot rise from row to row.
+
+The fourth row deserves attention. It stays within the temperature range of the standard list and adds spectra from another code, with other gravities and another composition. This lowers the value for the G395H range from $7.18$ to $6.22$. If we add only those SPHINX spectra that have solar composition, the value is $6.51$. So the choice of the stellar model costs almost as much as the remaining margin above $5$.
+
+\begin{table}[t]
+\centering\small
+\caption{The value $\ts$ for lists of growing size. All values are enclosed by a certificate and an explicit mixture.}\label{tab:lists}
+\begin{tabular}{@{}L{3.15in}rccc@{}}
+\toprule
+List & spectra & \multicolumn{2}{c}{WASP-39b} & WASP-107b \\
+ & & G395H & G395H+MIRI & \\
+\midrule
+Kurucz, steps of $1000$~K & 20 & 7.21 & 7.27 & 5.37 \\
+Kurucz, steps of $500$~K & 35 & 7.18 & 7.25 & 5.21 \\
+Kurucz, steps of $250$~K (standard list) & 65 & 7.18 & 7.24 & 5.11 \\
+\quad and SPHINX from $3500$ to $4000$~K & 77 & 6.22 & 6.69 & 4.17 \\
+\quad and SPHINX from $3000$ to $4000$~K (wide list) & 87 & 6.16 & 6.57 & 3.34 \\
+\quad and SPHINX from $2500$ to $4000$~K & 97 & 4.77 & 5.04 & 2.70 \\
+\quad and SPHINX from $2000$ to $4000$~K & 107 & 2.47 & 2.94 & 2.62 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For WASP-39b the exclusion at $t=5$ holds on the wide list, also with a constant shift for each channel. One certificate suffices for the G395H range, and the combined spectrum needs nine. With still cooler spectra the values drop to about $5$ and then below $3$, but then cool material covers most of the disk. On the list with SPHINX spectra from $2500$~K on, for example, the closest mixture for the G395H range has about $85\%$ of the disk at $2500$~K. A condition on the average temperature alone would not be enough. If we require that the mean of $T^4$ is at least that of a star of $5250$~K, then $\ts$ on the last list is still only $3.87$, reached with $57\%$ of the disk at $2000$~K and $42\%$ at $6500$~K. So the share of very cool material must be limited directly.
+
+We do this with the condition from Section~2.3: we take the list of all $107$ spectra and require that at most the fraction $p$ of the disk is cooler than $3000$~K. For the G395H range and $p=10\%$ every such mixture still misses some bin by more than $5$ error bars, even with a constant shift for each channel. Without offsets $\ts$ is $5.45$ for $p=10\%$ and $4.70$ for $p=20\%$. For the combined spectrum the exclusion with shifts holds for $p=5\%$, and without offsets $\ts$ is $5.90$ for $p=10\%$ and $5.10$ for $p=20\%$.
+
+\emph{A second transit and a second reduction.} Carter et al.~(2024) reduced four transits of WASP-39b, each observed with a different mode of JWST, in a uniform way. In Table~\ref{tab:carter} we repeat our test with their spectra.
+
+The most useful spectrum comes from the NIRSpec PRISM and belongs to another transit than the G395H spectrum. It covers the range from $0.52$ to $5.34\um$ with a single detector, so there is no shift between detectors to allow for. Between $0.63$ and $2.06\um$ this detector was saturated. Carter et al.\ corrected for the saturation, but they call the sizes of the features there unreliable, and we leave these bins out. In the rest of the spectrum they saw no sign of the problem. Without the saturated bins $\ts$ is $6.93$ on the wide list, and it is $6.41$ if we keep only the bins beyond $2.1\um$. On the list of all $107$ spectra, with at most $20\%$ of the disk cooler than $3000$~K, these two values are $5.65$ and $5.22$. So for this transit a mixture within five error bars needs such cool material on more than a fifth of the disk.
+
+Two uncertainties of this spectrum matter little. The first is the resolution of the PRISM, about two bins. If we average the stellar spectra over it, the four values above change by less than $0.2$. The second is a shift: Carter et al.\ found the whole PRISM spectrum shifted by about $180\ppm$ against the other modes. A common shift acts almost like a change of the planet's size, and any such shift up to $350\ppm$ lowers the four values by less than $0.1$.
+
+An atmosphere passes the test here as well. With opacities averaged over the bins, which are wide for the PRISM, we find one that stays within five error bars in all $114$ bins and has $\chi^2/N=2.97$. (With opacities at the bin centers the best one we found misses a bin by $6.6$ error bars.) The best starspot fits have a $\chi^2/N$ of $20.2$ for the standard list and $9.8$ for the wide list. Still, even the least-squares atmosphere has $\chi^2/N=2.89$, so the error bars may be too small. If one enlarges them by the factor $1.70$, so that this atmosphere has $\chi^2/N=1$, the value $6.93$ becomes $4.08$.
+
+\begin{table}[t]
+\centering\small
+\caption{A second transit of WASP-39b and a second reduction: $\ts$ for the spectra of Carter et al.~(2024), without offsets, on the standard list ($65$ stellar spectra), the wide list ($87$) and the list down to $2000$~K ($107$). All values are enclosed by a certificate and an explicit mixture.}\label{tab:carter}
+\begin{tabular}{@{}L{2.45in}cr@{\hspace{2.2em}}ccc@{}}
+\toprule
+ & range & & \multicolumn{3}{c}{stellar spectra} \\
+Spectrum & ($\mu$m) & $N$ & 65 & 87 & 107 \\
+\midrule
+PRISM, without the saturated bins & 0.52--5.34 & 114 & 9.93 & 6.93 & 4.07 \\
+PRISM, only beyond $2.1\um$ & 2.11--5.34 & 103 & 9.71 & 6.41 & 3.34 \\
+G395H & 2.74--5.13 & 59 & 8.33 & 7.41 & 2.76 \\
+NIRISS & 0.63--2.80 & 135 & 6.20 & 4.14 & 2.70 \\
+NIRISS, NIRCam and G395H & 0.63--5.13 & 243 & 9.10 & 8.49 & 4.15 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The other spectra of Table~\ref{tab:carter} support the exclusion only in part. The transit observed with G395H gives $7.41$ on the wide list in this reduction, and the mixtures of this list are excluded at $t=5$ with all shifts up to $150\ppm$. The NIRISS spectrum alone excludes the standard list but not the wide one. Its range ends at $2.80\um$ and does not contain the strong $\COtwo$ band at $4.3\um$. And no spectrum in Table~\ref{tab:carter} excludes all $107$ stellar spectra, so the limit on very cool material remains necessary. With the saturated bins the PRISM spectrum would exclude them ($\ts=7.43$), but this value rests mainly on two of these bins, and we do not use it.
+
+\emph{WASP-107b.} Here the standard list gives $\ts=5.11$, just above our threshold. The certificate at $t=5$ uses ten bins. Three bins between $1.32$ and $1.51\um$, across the water band at $1.4\um$, carry $83\%$ of the weight. None of the ten contains the helium line at $1.083\um$, where escaping gas absorbs, an effect that neither of our models includes. But with twelve more spectra between $3500$ and $4000$~K the value falls to $4.17$, and cooler spectra lower it further. The reason is physical. Cool stellar material contains water vapor too, and at $3500$~K its band at $1.4\um$ is at least twice as deep in the SPHINX spectra as in the Kurucz spectra. A list with the deeper band can imitate the water band of the planet. So our test does not exclude starspots for WASP-107b.
+
+The atmosphere fit for WASP-107b is poor as well. It has $\chi^2/N=4.30$ and misses the bin at $1.39\um$ by $6.0$ error bars. This may be due to the model, which assumes a thin atmosphere on a planet with a very extended one, or to noise that the error bars do not contain.
+
+\emph{The other spectra.} A small $\ts$ is no evidence for starspots. For several rocky planets even a flat spectrum stays within $2.4$ error bars. For TRAPPIST-1b the model has $84$ free weights and only $50$ bins, and it can follow the noise. For TOI-260b some mixture stays within $3.05$ error bars in every bin, but the total misfit of the starspots is larger than that of the atmosphere ($\chi^2/N=1.46$ against $1.06$). These fits are local, and we draw no conclusion from them.
+
+\subsection{Molecules in WASP-39b} When we remove $\COtwo$ from the atmosphere model for the G395H spectrum, the fit worsens by $\sdc=22.21$ ($17.02$ rescaled). We ran no simulations for $\COtwo$. Without $\SOtwo$ the fit worsens by $5.13$ ($3.93$ rescaled), and none of the $400$ simulated spectra without $\SOtwo$ reached either value. The raw value for $\SOtwo$ is above our threshold of $5$ and the rescaled one below it. When the MIRI data are added, the values fall to $4.12$ and $2.82$, although $\SOtwo$ has bands in the MIRI range as well (Powell et al.~2024). More data should normally help, so this points to a weakness of our model. We therefore do not claim an independent detection of $\SOtwo$.
+
+The linear program of Theorem~3C is a weaker test, and it shows how much depends on the assumed scale height. With the largest scale height set to $0.0055\,R_\star$, the smallest tolerance is $\tslab=1.97$ if all molecules are allowed and $3.15$ without $\COtwo$. This is below our threshold, so the linear program alone does not exclude a model without $\COtwo$. Table~\ref{tab:heights} in Appendix~C repeats this for larger limits. The physical scale height of WASP-39b is about $0.0014\,R_\star$, and the fitted one is $3.4$ times as large. In $11$ of the $16$ spectra the fitted scale height lies at the edge of the allowed range. This means that the scale height makes up for something that the model lacks. So our fits only compare models with each other, and their scale heights should not be read as temperatures. The preference for $\COtwo$ in the nonlinear fits remains large for all limits.
+
+\subsection{Sulfur in K2-18b} For the temperate planet K2-18b, Madhusudhan et al.~(2023) reported methane and $\COtwo$, and the reanalysis by Schmidt et al.~(2025) confirmed only the methane. The planet may be rich in gas, without a habitable surface (Wogan et al.~2024). Madhusudhan et al.~(2025) reported evidence for DMS, DMDS or both in its mid-infrared spectrum. How strong such a signal appears depends on the data reduction, on the treatment of aerosols and on the offsets (Schmidt et al.~2025; Luque et al.~2025; Jaziri 2025). We analyze the combined spectrum compiled by Jaziri (2025), with offsets up to $200\ppm$ between instruments. Removing DMS alone worsens the fit by $0.31$, and removing DMDS alone by $1.15$. The two can replace each other in part, and removing both worsens the fit by $2.67$ ($2.31$ rescaled). Among simulated spectra without both molecules, $2$ of $200$ with independent noise and $5$ of $200$ with correlated noise reached the raw value. For the rescaled value the counts are $5$ and $10$. The joint signal therefore lies in the upper tail of what noise produces, and well below our threshold. This neither establishes the two molecules nor rules them out. Our model also has a known weakness here: it prefers water ($3.41$) to methane ($2.25$), while published analyses find methane clearly. So its value for DMS and DMDS should not carry much weight.
+
+\subsection{Other planets} For WASP-107b the removal of water worsens the fit by $4.68$, more than in all $400$ simulated spectra. After rescaling with the large $\chi^2/N$ the value is $2.26$, which $15$ of $200$ simulated spectra with independent noise and $7$ of $200$ with correlated noise exceeded. Water in this planet was already found with the Hubble Space Telescope (Kreidberg et al.~2018) and again with JWST (Krishnamurthy et al.~2025). The low rescaled value therefore shows a weakness of our model, not a lack of water.
+
+In the mid-infrared spectrum of WASP-17b, Grant et al.~(2023) found quartz clouds. In our model other silicates can largely replace quartz, and its removal worsens the fit only by $1.61$. This is no argument against quartz, because our optical constants are simple analytic models and not laboratory data (Appendix~A). For the other small planets no molecule reaches $2.9$. The largest value is $2.87$, for $\COtwo$ in TOI-260b. Appendix~C lists all values.
+
+\section{Planning future observations}
+
+The same programs can compare observing plans before any data are taken. We simulated three planets, observed in $B\in\{4,6,8,12\}$ transits. Table~\ref{tab:plans} gives the improvement $\sdc$, or the tolerance $\ts$, that a plan would reach. Both are computed from spectra without noise, while $Z_{\mathrm{exc}}$ is the median over $100$ noisy spectra. For a fixed split of the transits, $\sdc$ grows exactly like $\sqrt B$. If all additional transits go to G395H, it grows faster than $\sqrt B$.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\caption{Expected signal for simulated observing plans with $B$ transits (settings in Appendix~D). The rows for Ariel use assumed error bars and should not be compared with those for JWST. The even split of $B/3$ transits per instrument is an idealization for $B=4$ and $B=8$. A negative $Z_{\mathrm{exc}}$ means that the total misfit $\sqrt{\chi^2}$ is smaller than $\sqrt N$.}\label{tab:plans}
+\begin{tabular}{@{}L{2.85in}rrrr@{}}
+\toprule
+Plan & $B=4$ & $6$ & $8$ & $12$ \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{DMS on a planet like K2-18b ($\sdc$)}}\\
+NIRISS, G395H and MIRI, $B/3$ transits each & 2.69 & 3.30 & 3.81 & 4.66 \\
+one NIRISS, one MIRI, $B-2$ G395H & 3.14 & 4.32 & 5.23 & 6.67 \\
+\multicolumn{5}{@{}l}{\emph{Atmosphere against starspots on a planet like TRAPPIST-1e ($\ts$ / median $Z_{\mathrm{exc}}$)}}\\
+NIRISS only & 0.47 / $-$0.83 & 0.58 / $-$0.82 & 0.67 / $-$0.77 & 0.82 / $-$0.61 \\
+one NIRISS, $B-1$ G395H & 1.48 / 0.67 & 1.90 / 1.38 & 2.24 / 2.02 & 2.79 / 3.11 \\
+G395H only & 1.67 / 1.21 & 2.04 / 1.91 & 2.36 / 2.56 & 2.88 / 3.74 \\
+\multicolumn{5}{@{}l}{\emph{$\SOtwo$ on a planet like WASP-39b ($\sdc$)}}\\
+JWST, half G395H and half MIRI & 20.82 & 25.50 & 29.44 & 36.06 \\
+Ariel, both channels at once, no offset & 27.72 & 33.95 & 39.21 & 48.02 \\
+Ariel, same noise, offsets up to $150\ppm$ & 26.32 & 32.23 & 37.22 & 45.58 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The table compares plans and does not predict signals. For example, the simulated planet like WASP-39b shows $\SOtwo$ much more strongly than our fits find it in the real spectrum ($5.13$ and $4.12$ in Section~6.2). We draw three conclusions, each for the simulated planet only.
+\begin{enumerate}
+\item For DMS on a planet like K2-18b the choice of instrument matters more than the offsets. If we move transits to G395H, the signal improves by a factor from $1.17$ to $1.43$, while tightening the offsets from $150$ to $25\ppm$ changes it by at most $0.1\%$.
+\item For a planet like TRAPPIST-1e no plan in the table reaches $\ts=5$, even with $12$ transits. (We did not simulate the NIRSpec PRISM.) G395H alone is best, for the worst bin and for the median of $Z_{\mathrm{exc}}$. The second difference is small. If both plans get the same random noise, G395H alone has a larger $Z_{\mathrm{exc}}$ than the plan with one NIRISS transit in $71$ to $91$ of $100$ simulations, and with independent noise only in $59$ to $66\%$ of the cases. In versions~1 and~2 of this paper the medians had the opposite order, because the fits had not converged (Section~5.2).
+\item Ariel observes both of its infrared channels at once. Without an offset between them the $\SOtwo$ signal grows by $5\%$. The larger gain, a factor $\sqrt2$ at fixed observing time, comes from the simultaneous observation itself.
+\end{enumerate}
+
+\section{Discussion}
+
+For WASP-39b we can now say more than ``our starspot fit failed''. No mixture of the $87$ spectra of the wide list, with any distribution over the disk and any planet size between $10^{-6}$ and $1-10^{-6}$ of the disk, reproduces the spectrum within six error bars, or within five if the offsets of Table~\ref{tab:settings} (Appendix~A) are allowed. The certificate at five error bars needs only five wavelength bins, and Appendix~F prints it in full. A second transit, recorded with a single detector, leads to the same conclusion outside the wavelengths where this detector was saturated (Table~\ref{tab:carter}). For each of the two transits some atmosphere passes the test that all these mixtures fail. The method applies to every spectrum and every list of templates, and a reader can check a certificate without trusting our software.
+
+WASP-107b shows how much the list matters. A certificate for one list can fail for a slightly richer one. A claim that starspots are excluded should therefore name the list, include spectra well below the temperature of the star, and report how the value changes when the list grows.
+
+\subsection*{Limits} Our lists contain two surface gravities and two compositions for the cooler stars, but only one of each for the hotter ones. Faculae appear only as hotter surface, and for stars near the upper end of their list, such as WASP-17 and TOI-260, hotter regions are not represented. A mixture automatically includes all averages of the listed spectra, but not the exact spectra at intermediate temperatures. Section~2.3 shows how large a deviation from the list the exclusion of WASP-39b survives. Adding SPHINX spectra between $3500$ and $4000$~K already costs almost one error bar (Table~\ref{tab:lists}). Other changes matter less for WASP-39b: a weaker or stronger CO band in the stellar spectra, additional spectra up to $10000$~K, and stellar spectra averaged over the bins change $\ts$ by less than $0.15$ (Appendix~A). We used the published error bars, without correlations between bins, which most archives do not provide. At shorter wavelengths, where spots have a stronger effect, our evidence is weaker: the NIRISS spectrum of WASP-39b, which ends at $2.80\um$, does not exclude the wide list (Table~\ref{tab:carter}). The atmosphere results of Sections~6.2--6.4 are weaker than the certificates. They depend on opacities interpolated at moderate resolution ($R\approx400$) and few temperatures, on simplified optical constants for the grains, on one scale height for all absorbers, and on local optimization.
+
+\subsection*{Open Question 8.1 (Starspots and atmosphere together)} If the planet has an atmosphere and the star has spots, the depth is a product, $(R_p(\lambda)/R_\star)^2$ times the stellar factor $F_{\mathrm{occ}}(\lambda)/(D_0F_{\mathrm{out}}(\lambda))$. Each factor alone leads to a linear program. Is there a convex relaxation of the product that is sharp enough to exclude a molecule for all starspot mixtures at once?
+
+\subsection*{Open Question 8.2 (Correlated errors)} Does the exclusion of WASP-39b survive if the errors of neighboring bins are correlated? The largest deviations from the closest mixture come in groups of neighboring bins (Figure~\ref{fig:wasp}), so the answer is not obvious. It requires the covariance matrices of the light-curve fits, which are rarely published.
+
+\subsection*{Open Question 8.3 (Different scale heights)} Theorem~3B(2) assumes one scale height for all sectors, while on very hot planets the evening side can be much hotter than the morning side and have a larger scale height. What replaces the slab (10) for a sum of exponentials with different scale heights?
+
+\subsection*{A conjecture} Below $3000$~K the exclusion of WASP-39b needs a condition on the star (Section~6.1). Between $3500$ and $6500$~K, however, we have two reasons to believe that the finite list is not the weak point. In the G395H range the last halving of the temperature steps in the Kurucz list changed $\ts$ by less than $0.003$. And $22$ spectra from another code, with other gravities and another composition, lowered it to $6.16$, which is still above $5$ (Table~\ref{tab:lists}).
+
+\begin{conjecturex}[WASP-39b with a continuous family of stars]
+Let $\mathbf I$ be any finite list of Kurucz model intensities with temperatures in $[3500,6500]$~K, $\log g\in[4,5]$, metallicities in $[-0.5,0.5]$ and arbitrary positions on the disk, computed with the code and all other settings of the grid in Wakeford \& Grant (2022). Then the G395H spectrum of WASP-39b, without offsets and with $D_0\in[10^{-6},1-10^{-6}]$, still has $\ts>5$.
+\end{conjecturex}
+
+One finite list with $\ts\le5$ would disprove this. A proof needs only a bound for the interpolation error between grid points, together with one certificate on a fine grid.
+
+\section*{Data and code availability}
+The spectra, stellar models and opacities are public, and the references give their archive addresses. The spectra of Carter et al.~(2024) come from the NASA Exoplanet Archive (Christiansen et al.~2025). The first version of this paper on Zenodo (\href{https://doi.org/10.5281/zenodo.25326838}{doi:10.5281/zenodo.25326838}) includes an archive with the processed data and the programs for the standard lists, the atmosphere fits, the simulations and Section~7. The wider lists of Section~6.1 are specified in Appendix~A, and Appendix~F prints a complete certificate for WASP-39b. The Lean source is cited in the footnote on the first page.
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result in this paper and assumes full responsibility for its correctness.
+
+This research has made use of the NASA Exoplanet Archive, which is operated by the California Institute of Technology, under contract with the National Aeronautics and Space Administration under the Exoplanet Exploration Program.
+
+\appendix
+
+\section{Opacities, grains and settings}
+
+\subsection*{Gases} The cross-sections of $\COtwo$, $\CHfour$, DMS and DMDS and the collision-induced absorption of $\mathrm{H_2}$--$\mathrm{H_2}$, $\mathrm{H_2}$--He and $\mathrm{H_2}$--$\CHfour$ at $300$, $600$, $1000$ and $1500$~K come from Wogan (2025). For $\HtwoO$, CO, $\SOtwo$, $\mathrm{NH_3}$, $\mathrm{H_2S}$, HCN, Na and K we use the tables of Kempton et al.~(2017), and for $\SOtwo$ and $\HtwoO$ at $1100$~K those of Powell et al.~(2024). When we remove $\CHfour$ from a model, we also remove the $\mathrm{H_2}$--$\CHfour$ absorption. All opacities are stored at $1{,}400$ wavelengths between $0.5$ and $15\um$, spaced evenly in the logarithm, and interpolated at the observed bins.
+
+\subsection*{Grains} We compute extinction efficiencies from the Mie series (Bohren \& Huffman 1983) with the stopping rule of Wiscombe (1980), for seven materials and seven radii from $0.01$ to $10\um$. The optical constants are not laboratory tables. For $\mathrm{SiO_2}$, $\mathrm{MgSiO_3}$ and $\mathrm{Mg_2SiO_4}$ we use analytic oscillator models, and for KCl, ZnS, soot and tholin simple formulas that only imitate the behavior in our wavelength range. Results on grains, such as those for WASP-17b, refer to these models.
+
+\subsection*{Stars} Interpolating the spectra of the list at the observed bins and dividing the whole list by one number preserves all brightness ratios. The brightest and the faintest spectrum differ by a factor of $21.9$ for the SPHINX list and $12.0$ for the Kurucz list, measured by their means. Beyond $10\um$ our Kurucz data are extended by a constant. This concerns $8$ bins of the combined spectrum of WASP-39b, and leaving them out does not change its values in Table~\ref{tab:lists} for $65$ to $97$ spectra. It also concerns $8$ of the $28$ bins of WASP-17b, for which we claim no exclusion.
+
+\subsection*{The joint lists} For the wider lists of Section~6.1 we need both catalogs on one scale. The Kurucz catalog counts photons and the SPHINX catalog gives energy fluxes. We convert both to intensities in $\mathrm{W\,m^{-2}\,m^{-1}\,sr^{-1}}$, averaged over the disk for SPHINX. At $3500$ and $4000$~K both catalogs have spectra. In six bands between $0.6$ and $12\um$ the median ratio of their brightnesses lies between $0.85$ and $1.36$, so the units agree and the models differ moderately. By the remark in Section~2.1, the values of Table~\ref{tab:lists} do not depend on this scale. The conditions on the share of cool material do depend on it. With all SPHINX spectra fainter by $15\%$ or brighter by $36\%$, $\ts$ for $p=10\%$ in the G395H range is $5.47$ and $5.37$ instead of $5.45$, and the exclusions with shifts remain. Without the metal-rich half of the SPHINX spectra the list from $3000$~K on gives $\ts = 6.34$, $6.90$ and $3.71$ instead of $6.16$, $6.57$ and $3.34$.
+
+\subsection*{Variations of the wide list} If we multiply the depth of the CO band in all stellar spectra by a factor between $0.5$ and $1.5$, $\ts$ for WASP-39b in the G395H range lies between $6.14$ and $6.28$. With Planck spectra of $7000$, $8000$ and $10000$~K added, $\ts$ is $6.13$ for the G395H range and $6.57$ for the combined spectrum. Averaging the stellar spectra over the bins changes the values of Table~\ref{tab:lists} for $65$ to $97$ spectra by less than $0.1$, and none of them crosses $5$.
+
+\subsection*{The spectra of Carter et al.} The archive lists each of these depths with an upper and a lower error, which are nearly equal. We use their mean. The stellar spectra are again interpolated at the bin centers. The bins are those of the archive: the native resolution for the PRISM, and $R=100$ for the other modes. For the PRISM and $p=20\%$, other choices give the following values without the saturated bins: $5.55$ and $5.61$ for stellar spectra averaged over one and over $2.2$ bins, and in the second case $5.64$ and $5.55$ if all SPHINX spectra are fainter by $15\%$ or brighter by $36\%$.
+
+\subsection*{Settings} For the planet's area we first used the range from $0.55$ to $1.55$ times the median depth. With the range from $10^{-6}$ to $1-10^{-6}$ the enclosures of all sixteen values of $\ts$ agree within their width of $2\cdot10^{-4}$. Table~\ref{tab:settings} lists the scale heights and offsets. The scale heights form a geometric grid of $18$ points for the nonlinear fits and of $9$ points for $\tslab$, except in Table~\ref{tab:heights}.
+
+\begin{table}[!tb]
+\centering\small
+\caption{Range of scale heights, channels, and largest offset. The first channel is the reference.}\label{tab:settings}
+\begin{tabular}{@{}L{2.35in}cL{1.9in}r@{}}
+\toprule
+Spectrum & $H/R_\star$ & channels & offset (ppm) \\
+\midrule
+TRAPPIST-1b & 0.0002--0.0030 & NIRISS & --- \\
+GJ 486b, LHS 475b, L 98-59c, GJ 357b & 0.0001--0.0015 & NRS1, NRS2 & 150 \\
+TOI-260b & 0.0001--0.0020 & NRS1, NRS2 & 150 \\
+TOI-776b, TOI-836b & 0.0001--0.0025 & NRS1, NRS2 & 150 \\
+K2-18b & 0.00015--0.0018 & MIRI, NIRISS, NRS1, NRS2 & 200 \\
+WASP-39b, G395H & 0.0006--0.0055 & NRS1, NRS2 & 150 \\
+WASP-39b, G395H+MIRI & 0.0006--0.0055 & MIRI, NRS1, NRS2 & 350 \\
+WASP-17b & 0.0006--0.0055 & MIRI & --- \\
+WASP-107b & 0.0010--0.0090 & SOSS order 1, order 2 & 150 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Verified bounds for the cloud program}
+
+The system of Theorem~3C contains exponentials, so its data are not rational, and we cannot check it with exact fractions. We proceed as follows for each scale height of the grid.
+\begin{enumerate}
+\item We test the sign of $D_i^+$ in exact arithmetic. If $D_i^+\le0$ for some $i$, the tolerance is excluded by part (1).
+\item We solve the rescaled program (14b) in floating point. This only proposes a solution $\mathbf c$ or multipliers $(\mathbf u,\mathbf v)$.
+\item We check the proposal on the original matrix $\mathbf K$ with $60$ decimal digits, and round every operation to the unfavorable side. Instead of $e^{-\dk}$ we use the number $0.7973308796$, which is smaller by less than $10^{-11}$. All computed values of $\tslab$ use this number, which the last sentence of Theorem~3C permits. A solution then gives an upper bound for $\tslab$, and multipliers that satisfy part (4) give a lower bound.
+\end{enumerate}
+The lower bound for the grid is the smallest of the lower bounds for its scale heights. If the check fails for some scale height in both directions, we count its lower bound as $0$. The values of $\tslab$ in the paper are the upper ends of these intervals, rounded to two decimals. We tested the procedure on six small extreme systems, among them one whose entries differ by a factor of about $e^{10^7}$ and one with cancelling offsets. Wherever the exact value is known, the interval contained it.
+
+The nonlinear fits use the exact formula (7) and its derivative $\Ein'(\tau)=(1-e^{-\tau})/\tau$. They start from the solution of the lifted linear problem. A fit without a molecule serves as a starting point for the fit with it, so that $\Delta\chi^2\ge0$ always holds. The same program treats real and simulated spectra. If the deck is hidden far below the visible gas, its radius is not determined: moving it up and dividing all optical depths by the corresponding factor changes no depth noticeably.
+
+\section{Scores and simulations}
+
+The number $Z_{\mathrm{exc}} = \sqrt{\chi^2}-\sqrt N$ of Section~5.2 uses the best $\chi^2$ that our least-squares fits of (2) reach with the standard list, with offsets allowed. A better fit may exist, and we use this number only as a second opinion next to $\ts$. Table~\ref{tab:scores} lists it together with the improvements for all molecules.
+
+\begin{table}[!t]
+\centering\small
+\caption{Least-squares starspot test and improvements $\sdc$ of the atmosphere fit due to single molecules. Where $\chi^2/N>1$ the rescaled value follows after a slash, otherwise the two agree. Only the values with a row in Table~\ref{tab:null} have been compared with simulations. For K2-18b, the value for $\CHfour$ with DMS and DMDS absent is rescaled with $\chi^2/N=1.384$ of the model without these two molecules.}\label{tab:scores}
+\begin{tabular}{@{}L{1.65in}rL{4.0in}@{}}
+\toprule
+Spectrum & $Z_{\mathrm{exc}}$ & $\sdc$ \\
+\midrule
+TRAPPIST-1b, visit 1 & $-0.89$ & $\HtwoO$ 0.85, $\CHfour$ 0.00, $\COtwo$ 0.00 \\
+TRAPPIST-1b, visit 2 & $-2.60$ & $\HtwoO$ 0.09, $\CHfour$ 0.09, $\COtwo$ 0.22 \\
+GJ 486b, Eureka! & $-0.82$ & $\HtwoO$ 2.08, $\COtwo$ 1.60, $\CHfour$ 0.33 \\
+GJ 486b, FIREFLy & $-1.72$ & $\HtwoO$ 1.49, $\COtwo$ 1.90, $\CHfour$ 1.14 \\
+GJ 486b, Tiberius & $-0.12$ & $\HtwoO$ 1.11, $\COtwo$ 0.75, $\CHfour$ 1.47 \\
+LHS 475b & $-0.74$ & $\COtwo$ 1.42, $\CHfour$ 1.08, $\HtwoO$ 0.69 \\
+L 98-59c & $-1.09$ & $\COtwo$ 0.53, $\SOtwo$ 0.38, $\CHfour$ 1.37 \\
+GJ 357b & $-1.12$ & $\COtwo$ 1.45, $\HtwoO$ 2.14, $\CHfour$ 0.95 \\
+TOI-776b & $-1.05$ & $\CHfour$ 1.84, $\COtwo$ 1.63, $\HtwoO$ 2.66 \\
+TOI-836b & $0.69$ & $\CHfour$ 0.72/0.70, $\COtwo$ 0.51/0.50, $\HtwoO$ 2.56/2.50 \\
+TOI-260b & $2.15$ & $\COtwo$ 2.87/2.78, $\HtwoO$ 2.09/2.02, $\CHfour$ 2.83/2.75 \\
+K2-18b & $2.93$ & DMS 0.31/0.27, DMDS 1.15/0.99, DMS+DMDS 2.67/2.31, $\CHfour$ 2.25/1.95, $\CHfour$+DMS+DMDS 3.84/3.32, $\CHfour$ with DMS and DMDS absent 2.76/2.35, $\COtwo$ 1.78/1.54, $\HtwoO$ 3.41/2.95 \\
+WASP-17b & $0.38$ & $\mathrm{SiO_2}$ 1.61, $\HtwoO$ 2.35, $\SOtwo$ 1.50 \\
+WASP-107b & $16.19$ & $\HtwoO$ 4.68/2.26, $\mathrm{NH_3}$ 3.91/1.89, $\COtwo$ 2.40/1.16, $\CHfour$ 0.92/0.44 \\
+WASP-39b, G395H & $18.17$ & $\COtwo$ 22.21/17.02, $\SOtwo$ 5.13/3.93, $\CHfour$ 1.07/0.82 \\
+WASP-39b, G395H+MIRI & $18.37$ & $\COtwo$ 23.87/16.29, $\SOtwo$ 4.12/2.82, $\CHfour$ 0.88/0.60 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In K2-18b, DMS and DMDS share an absorption band with methane near $3.3\um$. Removing all three worsens the fit by $3.84$. If DMS and DMDS are left out from the start, removing methane worsens it by $2.76$. We have no simulations for these two numbers.
+
+Table~\ref{tab:null} summarizes the simulated spectra without the molecule in question. The three rows for K2-18b use the same $400$ simulated spectra. The last columns count how often a simulated value reached the observed one. Almost all simulated spectra have $\chi^2/N\le1$, so rescaling does not change them, and the lower rescaled value of the real spectrum is compared with the same simulated values. The counts refer to one fitted model without the molecule, and they are not significance levels for all such models.
+
+\begin{table}[!t]
+\centering\small
+\caption{Improvements $\sdc$ in $200$ simulated spectra per row, and the number of simulated values that reach the observed value (raw and rescaled).}\label{tab:null}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Case & noise & median & 95\% & 99\% & largest & raw & rescaled \\
+\midrule
+WASP-39b, $\SOtwo$ & independent & 0.81 & 2.08 & 2.73 & 3.52 & 0 & 0 \\
+ & correlated & 0.88 & 2.39 & 3.43 & 3.86 & 0 & 0 \\
+K2-18b, DMS+DMDS & independent & 0.89 & 1.90 & 2.53 & 3.22 & 2 & 5 \\
+ & correlated & 0.95 & 2.30 & 2.85 & 4.37 & 5 & 10 \\
+K2-18b, DMS & independent & 0.78 & 1.67 & 2.04 & 2.53 & 182 & 185 \\
+ & correlated & 0.81 & 2.03 & 2.52 & 4.01 & 188 & 191 \\
+K2-18b, DMDS & independent & 0.52 & 1.30 & 1.70 & 2.11 & 16 & 23 \\
+ & correlated & 0.58 & 1.24 & 1.68 & 1.98 & 18 & 27 \\
+WASP-107b, $\HtwoO$ & independent & 0.82 & 2.32 & 2.63 & 3.53 & 0 & 15 \\
+ & correlated & 0.80 & 2.12 & 2.74 & 3.21 & 0 & 7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!t]
+\centering\small
+\caption{WASP-39b, G395H: influence of the largest allowed scale height. Each grid of scale heights contains the previous one.}\label{tab:heights}
+\begin{tabular}{cccccccc}
+\toprule
+largest $H/R_\star$ & \multicolumn{3}{c}{$\tslab$} & fitted $H/R_\star$ & $\chi^2/N$ & \multicolumn{2}{c}{$\sdc$ (raw / rescaled)} \\
+(grid points) & all & no $\COtwo$ & no $\SOtwo$ & & & $\COtwo$ & $\SOtwo$ \\
+\midrule
+0.0055 (18) & 1.97 & 3.15 & 1.97 & 0.00483 & 1.703 & 22.21 / 17.02 & 5.13 / 3.93 \\
+0.0080 (22) & 1.01 & 2.08 & 1.04 & 0.00800 & 1.700 & 20.72 / 15.89 & 4.91 / 3.77 \\
+0.0120 (26) & 0.00 & 0.64 & 0.00 & 0.01200 & 1.687 & 18.92 / 14.57 & 4.72 / 3.64 \\
+0.0200 (31) & 0.00 & 0.00 & 0.00 & 0.02000 & 1.660 & 16.86 / 13.09 & 4.51 / 3.50 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:heights} belongs to Section~6.2. With scale heights up to $0.02\,R_\star$ the linear program of Theorem~3C accepts the spectrum of WASP-39b without $\COtwo$ at tolerance zero: with such a scale height, small differences in opacity produce large signals, and the slab (10) is wider than all error bars.
+
+\subsection*{Further tests} (a) Among $20$ simulated bare planets with starspots from the SPHINX list, the largest $Z_{\mathrm{exc}}$ was at most $0.17$. (b) In $20$ simulated cloudy planets with two different limbs, a detector step of $60\ppm$ and no $\COtwo$, the largest false signal of $\COtwo$ was $2.38$. (c) In $30$ noisy spectra from three circulation models of WASP-39b (Steinrueck et al.~2025), the largest $\SOtwo$ value was $3.29$. These models contain a small equilibrium amount of $\SOtwo$. (d) In $20$ simulated spectra with correlated noise the largest $Z_{\mathrm{exc}}$ was at most $0.37$. In a longer run with $500$ trials each for the starspot model and for the atmosphere model, the total misfit $\sqrt{\chi^2}$ for $N=114$ bins never exceeded $12.73$, and in a repetition for the starspot model with better fits it never exceeded $12.94$. For comparison, $\sqrt{114}+5 = 15.68$, and for a fixed cone Theorem~4 with $\rho=0.25$ and the bound $\sqrt N$ after it give the value $\sqrt{114}+5\sqrt{5/3} = 17.13$. (e) In $60$ noisy versions of the observing plans in Section~7 without the signal, no value exceeded $5$.
+
+\FloatBarrier
+\section{Settings of the simulated observing plans}
+
+The spectra follow (7). In the notation of Section~4.1, $\bar r$ is the stated radius, the deck weight is $\kappa_{\mathrm{cloud}}$, and the other weights belong to $\tau_{\mathrm{lift}}$. Each cross-section is first divided by its mean over all bins of the planet. Every planet also has $\mathrm{H_2}$--$\mathrm{H_2}$ absorption with weight $0.15$. The archive of the first version contains the program with all settings. The scale heights are assumptions. For the planet like WASP-39b ours is $1.5$ times the physical value, which makes its signals too strong. The numbers $\sigma_1$ are error bars for one transit, and $n$ transits reduce them by the factor $1/\sqrt n$. Unless stated otherwise, offsets up to $150\ppm$ are allowed.
+
+\smallskip\noindent\emph{A planet like K2-18b.} Radius $0.054\,R_\star$, $H=0.00048\,R_\star$, deck weight $0.7$, $\mathrm{MgSiO_3}$ grains of $1\um$ with weight $0.30$, and weights $\CHfour$ $2.5$, $\COtwo$ $1.5$, $\HtwoO$ $1.2$, DMS $2.2$. There are $24$ NIRISS bins ($0.90$--$2.75\um$, $\sigma_1=55\ppm$), $32$ G395H bins ($2.85$--$5.10\um$, $50\ppm$) and $24$ MIRI bins ($5.25$--$11.75\um$, $180\ppm$). Each instrument gets at least one transit. With this condition, one transit each for NIRISS and MIRI is optimal.
+
+\smallskip\noindent\emph{A planet like TRAPPIST-1e.} Radius $0.070\,R_\star$, $H=0.00035\,R_\star$, deck weight $0.8$, $\mathrm{SiO_2}$ grains of $0.01\um$ with weight $0.05$, and weights $\COtwo$ $3.0$, $\CHfour$ $1.2$, $\HtwoO$ $0.6$. There are $28$ NIRISS bins ($160\ppm$) and $32$ G395H bins ($85\ppm$). The starspot test uses the SPHINX list, without offsets.
+
+\smallskip\noindent\emph{A planet like WASP-39b.} Radius $0.145\,R_\star$, $H=0.0021\,R_\star$, deck weight $0.5$, $\mathrm{Mg_2SiO_4}$ grains of $0.01\um$ with weight $0.25$, and weights $\HtwoO$ $2.5$, $\COtwo$ $2.0$, $\SOtwo$ $1.4$, CO $0.8$. For JWST we take $\sigma_1=110\ppm$ (G395H) and $190\ppm$ (MIRI). For Ariel we take $24$ bins in $2.00$--$3.85\um$ and $28$ bins in $3.95$--$7.70\um$ with $\sigma_1=140\ppm$.
+
+\section{Proofs for Section 4}
+
+\begin{proof}[Proof of Theorem 3B]
+(1) We substitute $u=\tau(z,\lambda)$. Then $dz=-H_\tau\,du/u$, and
+\[R_{\mathrm{eff}}(\lambda)-R_{\mathrm{bot}} \;=\; \int_0^{\tau_{\mathrm{bot}}(\lambda)}\frac{1-e^{-u}}u\,H_\tau(z(u),\lambda)\,du.\]
+The first factor is positive, and $H_\tau$ lies between its bounds.
+
+(2) We have $\Ein''(\tau)=(\tau e^{-\tau}-1+e^{-\tau})/\tau^2<0$, so $\Ein$ is concave. Moreover $x\mapsto\Ein(e^x)$ has second derivative $e^xe^{-e^x}>0$ and is convex. We obtain both parts of (13) from Jensen's inequality. In the lifted bounds the first inequality is the weighted inequality between geometric and arithmetic means, and the second is $\Phi(\tau)\le1+\eg\tau$ from (9). Finally,
+\[R_{\mathrm{RMS}}-R_{\mathrm{arith}} \;=\; \frac{R_{\mathrm{RMS}}^2-R_{\mathrm{arith}}^2}{R_{\mathrm{RMS}}+R_{\mathrm{arith}}} \;=\; \frac{\Var_w(R_\ell)}{R_{\mathrm{RMS}}+R_{\mathrm{arith}}},\]
+and both radii in the denominator are at least $R_{\mathrm{bot}}$.
+\end{proof}
+
+\begin{table}[!t]
+\centering\scriptsize\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{0.93}
+\caption{Brightness of the $87$ spectra of the wide list in five bins, relative to the Kurucz spectrum of $5500$~K at the disk center. Labels with two numbers: Kurucz, temperature (K) and position $\mu$. Labels a and b: SPHINX, temperature with $\log g=5.0$ and solar composition (a), or $\log g=4.5$ and metallicity $+0.25$ (b).}\label{tab:certificate}
+\begin{tabular}{@{}lrrrrrclrrrrr@{}}
+\toprule
+spectrum & 2.832 & 3.640 & 4.275 & 4.335 & 5.108 & & spectrum & 2.832 & 3.640 & 4.275 & 4.335 & 5.108 \\
+\midrule
+3500, 1.0 & 0.5128 & 0.5619 & 0.5854 & 0.5655 & 0.5699 & & 5500, 0.2 & 0.8080 & 0.8394 & 0.8579 & 0.8594 & 0.8755 \\
+3500, 0.8 & 0.5024 & 0.5519 & 0.5754 & 0.5551 & 0.5595 & & 5750, 1.0 & 1.0497 & 1.0471 & 1.0492 & 1.0570 & 1.0645 \\
+3500, 0.6 & 0.4899 & 0.5401 & 0.5638 & 0.5421 & 0.5468 & & 5750, 0.8 & 1.0179 & 1.0187 & 1.0229 & 1.0309 & 1.0407 \\
+3500, 0.4 & 0.4731 & 0.5241 & 0.5481 & 0.5245 & 0.5298 & & 5750, 0.6 & 0.9798 & 0.9857 & 0.9928 & 1.0008 & 1.0134 \\
+3500, 0.2 & 0.4461 & 0.4984 & 0.5231 & 0.4965 & 0.5035 & & 5750, 0.4 & 0.9301 & 0.9437 & 0.9555 & 0.9638 & 0.9805 \\
+3750, 1.0 & 0.5854 & 0.6253 & 0.6429 & 0.6213 & 0.6210 & & 5750, 0.2 & 0.8575 & 0.8861 & 0.9055 & 0.9140 & 0.9363 \\
+3750, 0.8 & 0.5702 & 0.6112 & 0.6298 & 0.6081 & 0.6087 & & 6000, 1.0 & 1.0982 & 1.0952 & 1.0996 & 1.1154 & 1.1278 \\
+3750, 0.6 & 0.5521 & 0.5949 & 0.6144 & 0.5920 & 0.5937 & & 6000, 0.8 & 1.0663 & 1.0669 & 1.0728 & 1.0884 & 1.1037 \\
+3750, 0.4 & 0.5284 & 0.5736 & 0.5942 & 0.5706 & 0.5742 & & 6000, 0.6 & 1.0290 & 1.0340 & 1.0424 & 1.0578 & 1.0762 \\
+3750, 0.2 & 0.4921 & 0.5405 & 0.5630 & 0.5380 & 0.5455 & & 6000, 0.4 & 0.9793 & 0.9919 & 1.0045 & 1.0196 & 1.0426 \\
+4000, 1.0 & 0.6706 & 0.6945 & 0.7024 & 0.6760 & 0.6664 & & 6000, 0.2 & 0.9065 & 0.9335 & 0.9539 & 0.9689 & 0.9976 \\
+4000, 0.8 & 0.6471 & 0.6739 & 0.6839 & 0.6582 & 0.6507 & & 6250, 1.0 & 1.1466 & 1.1432 & 1.1494 & 1.1729 & 1.1879 \\
+4000, 0.6 & 0.6197 & 0.6506 & 0.6629 & 0.6369 & 0.6325 & & 6250, 0.8 & 1.1156 & 1.1153 & 1.1227 & 1.1460 & 1.1634 \\
+4000, 0.4 & 0.5850 & 0.6208 & 0.6360 & 0.6100 & 0.6096 & & 6250, 0.6 & 1.0788 & 1.0825 & 1.0922 & 1.1149 & 1.1356 \\
+4000, 0.2 & 0.5347 & 0.5776 & 0.5966 & 0.5712 & 0.5774 & & 6250, 0.4 & 1.0298 & 1.0403 & 1.0540 & 1.0760 & 1.1017 \\
+4250, 1.0 & 0.7464 & 0.7579 & 0.7580 & 0.7289 & 0.7119 & & 6250, 0.2 & 0.9565 & 0.9813 & 1.0028 & 1.0241 & 1.0565 \\
+4250, 0.8 & 0.7171 & 0.7325 & 0.7349 & 0.7070 & 0.6934 & & 6500, 1.0 & 1.1943 & 1.1912 & 1.1989 & 1.2283 & 1.2444 \\
+4250, 0.6 & 0.6826 & 0.7031 & 0.7087 & 0.6812 & 0.6718 & & 6500, 0.8 & 1.1630 & 1.1638 & 1.1725 & 1.2014 & 1.2203 \\
+4250, 0.4 & 0.6386 & 0.6660 & 0.6758 & 0.6493 & 0.6457 & & 6500, 0.6 & 1.1265 & 1.1313 & 1.1418 & 1.1700 & 1.1923 \\
+4250, 0.2 & 0.5757 & 0.6132 & 0.6294 & 0.6051 & 0.6106 & & 6500, 0.4 & 1.0780 & 1.0888 & 1.1031 & 1.1304 & 1.1579 \\
+4500, 1.0 & 0.8029 & 0.8093 & 0.8065 & 0.7804 & 0.7627 & & 6500, 0.2 & 1.0047 & 1.0289 & 1.0512 & 1.0776 & 1.1127 \\
+4500, 0.8 & 0.7718 & 0.7819 & 0.7818 & 0.7568 & 0.7428 & & 3000 a & 0.2283 & 0.3645 & 0.3984 & 0.3917 & 0.3882 \\
+4500, 0.6 & 0.7346 & 0.7500 & 0.7535 & 0.7292 & 0.7199 & & 3100 a & 0.2477 & 0.3784 & 0.4138 & 0.4084 & 0.4066 \\
+4500, 0.4 & 0.6868 & 0.7099 & 0.7185 & 0.6952 & 0.6921 & & 3200 a & 0.2740 & 0.4038 & 0.4407 & 0.4359 & 0.4354 \\
+4500, 0.2 & 0.6189 & 0.6541 & 0.6699 & 0.6492 & 0.6550 & & 3300 a & 0.3142 & 0.4496 & 0.4891 & 0.4843 & 0.4843 \\
+4750, 1.0 & 0.8526 & 0.8569 & 0.8540 & 0.8332 & 0.8182 & & 3400 a & 0.3543 & 0.4970 & 0.5392 & 0.5342 & 0.5346 \\
+4750, 0.8 & 0.8207 & 0.8287 & 0.8286 & 0.8090 & 0.7975 & & 3500 a & 0.3767 & 0.5189 & 0.5613 & 0.5562 & 0.5569 \\
+4750, 0.6 & 0.7831 & 0.7963 & 0.7998 & 0.7809 & 0.7739 & & 3600 a & 0.4338 & 0.5848 & 0.6301 & 0.6244 & 0.6264 \\
+4750, 0.4 & 0.7340 & 0.7556 & 0.7642 & 0.7463 & 0.7452 & & 3700 a & 0.4625 & 0.6071 & 0.6508 & 0.6446 & 0.6482 \\
+4750, 0.2 & 0.6647 & 0.6993 & 0.7154 & 0.6996 & 0.7068 & & 3800 a & 0.4873 & 0.6219 & 0.6627 & 0.6563 & 0.6614 \\
+5000, 1.0 & 0.9015 & 0.9043 & 0.9017 & 0.8869 & 0.8756 & & 3900 a & 0.5798 & 0.7213 & 0.7659 & 0.7599 & 0.7700 \\
+5000, 0.8 & 0.8697 & 0.8757 & 0.8764 & 0.8624 & 0.8542 & & 4000 a & 0.6380 & 0.7756 & 0.8202 & 0.8145 & 0.8290 \\
+5000, 0.6 & 0.8308 & 0.8431 & 0.8473 & 0.8337 & 0.8296 & & 3000 b & 0.2330 & 0.3698 & 0.4058 & 0.4074 & 0.4107 \\
+5000, 0.4 & 0.7816 & 0.8020 & 0.8113 & 0.7986 & 0.8002 & & 3100 b & 0.2575 & 0.4010 & 0.4399 & 0.4415 & 0.4447 \\
+5000, 0.2 & 0.7112 & 0.7453 & 0.7622 & 0.7512 & 0.7604 & & 3200 b & 0.2747 & 0.4206 & 0.4608 & 0.4621 & 0.4649 \\
+5250, 1.0 & 0.9512 & 0.9525 & 0.9510 & 0.9428 & 0.9362 & & 3300 b & 0.3112 & 0.4695 & 0.5133 & 0.5140 & 0.5162 \\
+5250, 0.8 & 0.9189 & 0.9241 & 0.9252 & 0.9181 & 0.9141 & & 3400 b & 0.3457 & 0.5129 & 0.5587 & 0.5584 & 0.5594 \\
+5250, 0.6 & 0.8805 & 0.8910 & 0.8957 & 0.8888 & 0.8883 & & 3500 b & 0.3871 & 0.5614 & 0.6082 & 0.6076 & 0.6069 \\
+5250, 0.4 & 0.8308 & 0.8496 & 0.8594 & 0.8530 & 0.8576 & & 3600 b & 0.4383 & 0.6198 & 0.6677 & 0.6669 & 0.6665 \\
+5250, 0.2 & 0.7595 & 0.7926 & 0.8100 & 0.8048 & 0.8163 & & 3700 b & 0.4927 & 0.6765 & 0.7241 & 0.7223 & 0.7226 \\
+5500, 1.0 & 1.0000 & 1.0000 & 1.0000 & 1.0000 & 1.0000 & & 3800 b & 0.5443 & 0.7175 & 0.7610 & 0.7585 & 0.7599 \\
+5500, 0.8 & 0.9678 & 0.9716 & 0.9741 & 0.9745 & 0.9771 & & 3900 b & 0.6136 & 0.7802 & 0.8228 & 0.8202 & 0.8270 \\
+5500, 0.6 & 0.9298 & 0.9386 & 0.9443 & 0.9449 & 0.9504 & & 4000 b & 0.6666 & 0.8152 & 0.8537 & 0.8490 & 0.8648 \\
+5500, 0.4 & 0.8798 & 0.8968 & 0.9074 & 0.9084 & 0.9184 & &  &  &  &  &  &  \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Proof of Theorem 3C]
+(1) is clear. (2) The map $D\mapsto\exp((\sqrt D-\bar r)/h)$ is strictly increasing on $[0,\infty)$, so the lifted depth lies in $[e^{e_i^-},e^{e_i^+}]$. By (10) it also lies in $[e^{-\dk}(\mathbf K\mathbf c)_i,(\mathbf K\mathbf c)_i]$. The two intervals meet, and this gives both inequalities. (3) We divide the upper inequality by $e^{e_i^+}$, the lower one by $e^{r_i^{\mathrm{lo}}}$, and insert $c_j=e^{-s_j}\tilde c_j$. The entries are at most $1$ by the choice of $s_j$ and $r_i^{\mathrm{lo}}$. (4) A solution $\mathbf c$ would give
+\[\sum_iv_ie^{e_i^-} \;\le\; \mathbf v^\top\mathbf K\mathbf c \;\le\; e^{-\dk}\,\mathbf u^\top\mathbf K\mathbf c \;\le\; \sum_iu_ie^{e_i^+},\]
+a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem 4]
+Since $\boldsymbol\mu_0+\mathcal K\subseteq\mathcal K$, the point $\boldsymbol\mu_0+\boldsymbol\varepsilon$ is at least as close to $\mathcal K$ as $\boldsymbol\varepsilon$ is. We write $\boldsymbol\varepsilon=\mathbf R^{1/2}\mathbf z$ with a standard Gaussian vector $\mathbf z$. The function $\mathbf z\mapsto\dist(\mathbf R^{1/2}\mathbf z,\mathcal K)$ is Lipschitz with constant $\sqrt{\lambda_{\max}(\mathbf R)}$, and (15) is the Gaussian concentration inequality of Borell (1975) and Tsirelson, Ibragimov \& Sudakov (1976). For the identity, $\dist(\boldsymbol\varepsilon,\mathcal K)\le\|\boldsymbol\varepsilon\|_2$, whose mean is at most $\sqrt N$. For the last bound, $\lambda_{\max}(\mathbf R)$ is at most the largest absolute row sum of $\mathbf R$, which is at most $1+2(\rho+\rho^2+\cdots)=(1+\rho)/(1-\rho)$.
+\end{proof}
+
+\section{A complete certificate for WASP-39\texorpdfstring{{\normalfont b}}{b}}
+
+This appendix proves, with the numbers printed here, that no mixture of the wide list stays within five error bars of the G395H spectrum of WASP-39b. The proof allows any constant shift up to $150\ppm$ of the depths measured with the detector NRS2, and any $D_0\in(0,1)$.
+
+We apply Theorem~1(3) with $t=5$ to the five bins of the table in Section~6.1. By Section~2.3 a single cell covers all shifts if we add $150/5=30\ppm$ to the error bars of the three NRS2 bins. The weights in the table are the multipliers $y_i^+$ where the mixtures are too low and $y_i^-$ where they are too high. All other $y_i^\pm$ are zero, and so are $y_{\mathrm{hi}}$ and $y_{\mathrm{lo}}$. Finally $v=-5\cdot10^{-6}$.
+
+Table~\ref{tab:certificate} lists the brightness $I_{iq}$ in these bins. (Dividing a bin by a common factor changes no modelled depth.) The third inequality of Theorem~1(3) reads $v<0$. For the first two we evaluate the sums for each of the $87$ spectra. The printed brightness is rounded to four decimals, and the depths and error bars are rounded to $1\ppm$. For all values that round to the printed digits, the first sum without $v$ is at least $46.1\cdot10^{-6}$, and the second is at least $18.2\cdot10^{-6}$. Both exceed $5\cdot10^{-6}$, so the certificate is valid for the original data as well. For the printed numbers, including their rounding, this certificate is verified in Lean (footnote~2). The same multipliers also cover a common shift of all five depths by up to $1000\ppm$ in either direction, in addition to the shift of NRS2. The two sums are then at least $46.1\cdot10^{-6}$ and $13.7\cdot10^{-6}$.
+\FloatBarrier
+
+\begin{thebibliography}{}
+\raggedright\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}\addtolength{\leftskip}{1.4em}\setlength{\itemindent}{-1.4em}
+\bibitem{adams2025jwstcomp} Adams Redai, J., Wogan, N. F., Wallack, N. L., Alam, M. K., et al.~(2025). JWST COMPASS: A NIRSpec G395H Transmission Spectrum of the Super-Earth GJ 357 b. \href{https://arxiv.org/abs/2507.07165}{arXiv:2507.07165} (archival dataset: \href{https://doi.org/10.5281/zenodo.15742733}{doi:10.5281/zenodo.15742733})
+\bibitem{alderson2023earlyrel} Alderson, L., Wakeford, H. R., Alam, M. K., et al.~(2023). Early Release Science of the exoplanet WASP-39b with JWST NIRSpec G395H. \emph{Nature}, 614, 664--669. \href{https://doi.org/10.1038/s41586-022-05591-3}{doi:10.1038/s41586-022-05591-3} (archival dataset: \href{https://doi.org/10.5281/zenodo.7185300}{doi:10.5281/zenodo.7185300})
+\bibitem{alderson2024jwstcomp} Alderson, L., Batalha, N. E., Wakeford, H. R., et al.~(2024). JWST COMPASS: NIRSpec/G395H Transmission Observations of the Super-Earth TOI-836b. Archival dataset: \href{https://doi.org/10.5281/zenodo.10658637}{doi:10.5281/zenodo.10658637}
+\bibitem{alderson2025jwstcomp} Alderson, L., Moran, S. E., Wallack, N., et al.~(2025). JWST COMPASS: NIRSpec/G395H Transmission Observations of the Super-Earth TOI-776b. Archival dataset: \href{https://doi.org/10.5281/zenodo.14720057}{doi:10.5281/zenodo.14720057}
+\bibitem{berdyugina2005starspot} Berdyugina, S. V. (2005). Starspots: A Key to the Stellar Dynamo. \emph{Living Rev. Sol. Phys.}, 2, 8. \href{https://doi.org/10.12942/lrsp-2005-8}{doi:10.12942/lrsp-2005-8}
+\bibitem{bohren1983emphabso} Bohren, C. F., \& Huffman, D. R. (1983). \emph{Absorption and Scattering of Light by Small Particles}. Wiley. \href{https://doi.org/10.1002/9783527618156}{doi:10.1002/9783527618156}
+\bibitem{borell1975thebrunn} Borell, C. (1975). The Brunn--Minkowski inequality in Gauss space. \emph{Inventiones Mathematicae}, 30, 207--216. \href{https://doi.org/10.1007/BF01425510}{doi:10.1007/BF01425510}
+\bibitem{carter2024abenchma} Carter, A. L., May, E. M., Espinoza, N., et al.~(2024). A benchmark JWST near-infrared spectrum for the exoplanet WASP-39 b. \emph{Nature Astronomy}, 8, 1008--1019. \href{https://doi.org/10.1038/s41550-024-02292-x}{doi:10.1038/s41550-024-02292-x}
+\bibitem{charnes1962programm} Charnes, A., \& Cooper, W. W. (1962). Programming with linear fractional functionals. \emph{Naval Research Logistics Quarterly}, 9, 181--186. \href{https://doi.org/10.1002/nav.3800090303}{doi:10.1002/nav.3800090303}
+\bibitem{christiansen2025thenasae} Christiansen, J. L., McElroy, D. L., Harbut, M., et al.~(2025). The NASA Exoplanet Archive and Exoplanet Follow-up Observing Program: Data, Tools, and Usage. \emph{Planet. Sci. J.}, 6, 186. \href{https://doi.org/10.3847/PSJ/ade3c2}{doi:10.3847/PSJ/ade3c2}
+\bibitem{corless1996onthelam} Corless, R. M., Gonnet, G. H., Hare, D. E. G., Jeffrey, D. J., \& Knuth, D. E. (1996). On the Lambert \(W\) function. \emph{Advances in Computational Mathematics}, 5, 329--359. \href{https://doi.org/10.1007/BF02124750}{doi:10.1007/BF02124750}
+\bibitem{grant2023jwsttstd} Grant, D., Lewis, N. K., Wakeford, H. R., et al.~(2023). JWST-TST DREAMS: Quartz Clouds in the Atmosphere of WASP-17b. \emph{ApJL}, 956, L32. \href{https://doi.org/10.3847/2041-8213/acfc3b}{doi:10.3847/2041-8213/acfc3b} (archival dataset: \href{https://doi.org/10.5281/zenodo.8360121}{doi:10.5281/zenodo.8360121})
+\bibitem{heng2017thetheor} Heng, K., \& Kitzmann, D. (2017). The theory of transmission spectra revisited: a semi-analytical method for interpreting transmission spectra. \emph{MNRAS}, 470, 2972--2981. \href{https://doi.org/10.1093/mnras/stx1453}{doi:10.1093/mnras/stx1453}
+\bibitem{huangfu2018parallel} Huangfu, Q., \& Hall, J. A. J. (2018). Parallelizing the dual revised simplex method. \emph{Mathematical Programming Computation}, 10, 119--142. \href{https://doi.org/10.1007/s12532-017-0130-5}{doi:10.1007/s12532-017-0130-5}
+\bibitem{iyer2023thesphin} Iyer, A. R., Line, M. R., Muirhead, P. S., Fortney, J. J., \& Gharib-Nezhad, E. (2023). The SPHINX M-dwarf Spectral Grid. I. Benchmarking New Model Atmospheres to Derive Fundamental M-Dwarf Properties. \emph{ApJ}, 944, 41. \href{https://doi.org/10.3847/1538-4357/acabc2}{doi:10.3847/1538-4357/acabc2} (archival grid: \href{https://doi.org/10.5281/zenodo.11392341}{doi:10.5281/zenodo.11392341})
+\bibitem{jaziri2025investig} Jaziri, A. Y. (2025). Investigating aerosols as a way to reconcile K2-18 b JWST MIRI and NIRISS/NIRSpec observations. Archival dataset: \href{https://doi.org/10.5281/zenodo.16277833}{doi:10.5281/zenodo.16277833}
+\bibitem{jwst2023identifi} JWST Transiting Exoplanet Community Early Release Science Team, Ahrer, E.-M., Alderson, L., et al.~(2023). Identification of carbon dioxide in an exoplanet atmosphere. \emph{Nature}, 614, 649--652. \href{https://doi.org/10.1038/s41586-022-05269-w}{doi:10.1038/s41586-022-05269-w}
+\bibitem{kempton2017exotrans} Kempton, E. M.-R., Lupu, R., Owusu-Asare, A., Slough, P., \& Cale, B. (2017). Exo-Transmit: An Open-Source Code for Calculating Transmission Spectra for Exoplanet Atmospheres of Varied Composition. \emph{PASP}, 129, 044402. \href{https://doi.org/10.1088/1538-3873/aa61ef}{doi:10.1088/1538-3873/aa61ef}
+\bibitem{kreidberg2018waterhig} Kreidberg, L., Line, M. R., Thorngren, D., Morley, C. V., \& Stevenson, K. B. (2018). Water, High-altitude Condensates, and Possible Methane Depletion in the Atmosphere of the Warm Super-Neptune WASP-107b. \emph{ApJL}, 858, L6. \href{https://doi.org/10.3847/2041-8213/aabfce}{doi:10.3847/2041-8213/aabfce}
+\bibitem{krishnamurthy2025waspbnir} Krishnamurthy, V., et al.~(2025). WASP-107b NIRISS-SOSS transmission spectroscopy dataset. Archival dataset: \href{https://doi.org/10.5281/zenodo.17085766}{doi:10.5281/zenodo.17085766}
+\bibitem{lecavelier2008rayleigh} Lecavelier des Etangs, A., Pont, F., Vidal-Madjar, A., \& Sing, D. (2008). Rayleigh scattering in the transit spectrum of HD 189733b. \emph{A\&A}, 481, L83--L86. \href{https://doi.org/10.1051/0004-6361:200809388}{doi:10.1051/0004-6361:200809388}
+\bibitem{lim2023atmosphe} Lim, O., Benneke, B., Doyon, R., et al.~(2023). Atmospheric Reconnaissance of TRAPPIST-1 b with JWST/NIRISS: Evidence for Strong Stellar Contamination in the Transmission Spectra. \emph{ApJL}, 955, L22. \href{https://doi.org/10.3847/2041-8213/acf7c4}{doi:10.3847/2041-8213/acf7c4} (archival dataset: \href{https://doi.org/10.5281/zenodo.14422314}{doi:10.5281/zenodo.14422314})
+\bibitem{line2016theinflu} Line, M. R., \& Parmentier, V. (2016). The Influence of Nonuniform Cloud Cover on Transit Transmission Spectra. \emph{ApJ}, 820, 78. \href{https://doi.org/10.3847/0004-637x/820/1/78}{doi:10.3847/0004-637x/820/1/78}
+\bibitem{luque2025kbjwstjo} Luque, R., Radica, M., Piaulet-Ghorayeb, C., et al.~(2025). K2-18b JWST Joint Analysis (NIRISS+NIRSpec+MIRI). Zenodo record: \href{https://doi.org/10.5281/zenodo.15685551}{doi:10.5281/zenodo.15685551}
+\bibitem{lustigyaeger2023ajwsttra} Lustig-Yaeger, J., Fu, G., May, E. M., et al.~(2023). A JWST transmission spectrum of the nearby Earth-sized exoplanet LHS 475 b. \emph{Nature Astronomy}, 7, 1317--1328. \href{https://doi.org/10.1038/s41550-023-02064-z}{doi:10.1038/s41550-023-02064-z} (archival dataset: \href{https://doi.org/10.5281/zenodo.7925111}{doi:10.5281/zenodo.7925111})
+\bibitem{madhusudhan2023carbonbe} Madhusudhan, N., Sarkar, S., Constantinou, S., et al.~(2023). Carbon-bearing Molecules in a Possible Hycean Atmosphere. \emph{ApJL}, 956, L13. \href{https://doi.org/10.3847/2041-8213/acf577}{doi:10.3847/2041-8213/acf577}
+\bibitem{madhusudhan2025newconst} Madhusudhan, N., Constantinou, S., Holmberg, M., et al.~(2025). New Constraints on DMS and DMDS in the Atmosphere of K2-18 b from JWST MIRI. \emph{ApJL}, 983, L40. \href{https://doi.org/10.3847/2041-8213/adc1c8}{doi:10.3847/2041-8213/adc1c8}
+\bibitem{mancini2018thegapsp} Mancini, L., Esposito, M., Covino, E., et al.~(2018). The GAPS programme with HARPS-N at TNG. XVI. Measurement of the Rossiter--McLaughlin effect of transiting planetary systems HAT-P-3, HAT-P-12, HAT-P-22, WASP-39, and WASP-60. \emph{A\&A}, 613, A41. \href{https://doi.org/10.1051/0004-6361/201732234}{doi:10.1051/0004-6361/201732234}
+\bibitem{meech2026jwstcomp} Meech, A., Gao, P., Wallack, N., et al.~(2026). JWST COMPASS: A NIRSpec G395H Transmission Spectrum of Radius Valley-Dweller TOI-260 b. Archival dataset: \href{https://doi.org/10.5281/zenodo.18747984}{doi:10.5281/zenodo.18747984}
+\bibitem{moran2023hightide} Moran, S. E., Stevenson, K. B., Sing, D. K., et al.~(2023). High Tide or Riptide on the Cosmic Shoreline? A Water-rich Atmosphere or Stellar Contamination for the Warm Super-Earth GJ 486b from JWST Observations. \emph{ApJL}, 948, L11. \href{https://doi.org/10.3847/2041-8213/accb9c}{doi:10.3847/2041-8213/accb9c} (archival dataset: \href{https://doi.org/10.5281/zenodo.10408056}{doi:10.5281/zenodo.10408056})
+\bibitem{piaulet2021waspbsde} Piaulet, C., Benneke, B., Rubenzahl, R. A., et al.~(2021). WASP-107b's Density Is Even Lower: A Case Study for the Physics of Planetary Gas Envelope Accretion and Orbital Migration. \emph{AJ}, 161, 70. \href{https://doi.org/10.3847/1538-3881/abcd3c}{doi:10.3847/1538-3881/abcd3c}
+\bibitem{powell2024sulfurdi} Powell, D., Feinstein, A. D., Lee, E. K. H., et al.~(2024). Sulfur dioxide in the mid-infrared transmission spectrum of WASP-39b. \emph{Nature}, 626, 979--983. \href{https://doi.org/10.1038/s41586-024-07040-9}{doi:10.1038/s41586-024-07040-9} (archival dataset: \href{https://doi.org/10.5281/zenodo.10055845}{doi:10.5281/zenodo.10055845})
+\bibitem{rackham2018thetrans} Rackham, B. V., Apai, D., \& Giampapa, M. S. (2018). The Transit Light Source Effect: False Spectral Features and Incorrect Densities for M-Dwarf Transiting Planets. \emph{ApJ}, 853, 122. \href{https://doi.org/10.3847/1538-4357/aaa08c}{doi:10.3847/1538-4357/aaa08c}
+\bibitem{rackham2019thetrans} Rackham, B. V., Apai, D., \& Giampapa, M. S. (2019). The Transit Light Source Effect. II. The Impact of Stellar Heterogeneity on Transmission Spectra of Planets Orbiting Broadly Sun-like Stars. \emph{AJ}, 157, 96. \href{https://doi.org/10.3847/1538-3881/aaf892}{doi:10.3847/1538-3881/aaf892}
+\bibitem{scarsdale2024jwstcomp} Scarsdale, N., et al.~(2024). JWST COMPASS: The 3--5 Micron Transmission Spectrum of the Super-Earth L 98-59 c.~Archival dataset: \href{https://doi.org/10.5281/zenodo.13363863}{doi:10.5281/zenodo.13363863}
+\bibitem{schmidt2025acompreh} Schmidt, S. P., MacDonald, R. J., Tsai, S.-M., et al.~(2025). A Comprehensive Reanalysis of K2-18 b's JWST NIRISS+NIRSpec Transmission Spectrum. \emph{AJ}, 170, 298. \href{https://doi.org/10.3847/1538-3881/ae019a}{doi:10.3847/1538-3881/ae019a}
+\bibitem{self1987asymptot} Self, S. G., \& Liang, K.-Y. (1987). Asymptotic Properties of Maximum Likelihood Estimators and Likelihood Ratio Tests under Nonstandard Conditions. \emph{Journal of the American Statistical Association}, 82, 605--610. \href{https://doi.org/10.1080/01621459.1987.10478472}{doi:10.1080/01621459.1987.10478472}
+\bibitem{steinrueck2025limbasym} Steinrueck, M. E., Christie, D., Savel, A., et al.~(2025). Limb Asymmetries on WASP-39b: A Multi-GCM Comparison of Chemistry, Clouds, and Hazes. Archival dataset: \href{https://doi.org/10.5281/zenodo.17187196}{doi:10.5281/zenodo.17187196}
+\bibitem{tsai2023photoche} Tsai, S.-M., Lee, E. K. H., Powell, D., Gao, P., Zhang, X., et al.~(2023). Photochemically produced \(\mathrm{SO}_2\) in the atmosphere of WASP-39b. \emph{Nature}, 617, 483--487. \href{https://doi.org/10.1038/s41586-023-05902-2}{doi:10.1038/s41586-023-05902-2}
+\bibitem{tsirelson1976normsofg} Tsirelson, B. S., Ibragimov, I. A., \& Sudakov, V. N. (1976). Norms of Gaussian sample functions. In \emph{Proceedings of the Third Japan--USSR Symposium on Probability Theory}, Lecture Notes in Mathematics 550, 20--41. Springer. \href{https://doi.org/10.1007/BFb0077482}{doi:10.1007/BFb0077482}
+\bibitem{wakeford2022exoticld} Wakeford, H. R., \& Grant, D. (2022). ExoTiC-LD\_data\_v3.1.2. Archival stellar grid: \href{https://doi.org/10.5281/zenodo.7874921}{doi:10.5281/zenodo.7874921}
+\bibitem{wiscombe1980improved} Wiscombe, W. J. (1980). Improved Mie scattering algorithms. \emph{Applied Optics}, 19, 1505--1509. \href{https://doi.org/10.1364/AO.19.001505}{doi:10.1364/AO.19.001505}
+\bibitem{wogan2024jwstobse} Wogan, N. F., Batalha, N. E., Zahnle, K. J., et al.~(2024). JWST Observations of K2-18b Can Be Explained by a Gas-rich Mini-Neptune with No Habitable Surface. \emph{ApJL}, 963, L7. \href{https://doi.org/10.3847/2041-8213/ad2616}{doi:10.3847/2041-8213/ad2616}
+\bibitem{wogan2025resample} Wogan, N. F. (2025). Resampled Opacity Database for PICASO with DMS, DMDS, CH4 and CO2 (\(R = 10{,}000\)). Archival opacity database: \href{https://doi.org/10.5281/zenodo.15299348}{doi:10.5281/zenodo.15299348}
+\end{thebibliography}
+
+\end{document}

@@ -14,7 +14,7 @@ public import Mathlib.Geometry.Convex.Cone.Basic
 public import Mathlib.Data.Matrix.Mul
 
 /-!
-# Definitions for the JWST transmission-cone statements
+# Definitions for the theorems of *Starspots Alone Cannot Explain the JWST Spectrum of WASP-39b*
 
 The named objects that the statements use.
 
@@ -23,18 +23,23 @@ The named objects that the statements use.
 * `phi τ = e^{Ein(τ)}`, the cloud-lifted function `Φ` of Theorem 3A(2).
 * `einSlope u = (1 - e^{-u})/u` (with the value `1` at `u = 0`, its limit) and
   `phiSlope u = Φ(u)·einSlope u`, the slope `Φ'(u)` of Theorem 3A(2).
-* `kneeGap τ = ln(1 + e^{γ} τ) - Ein(τ)`, the function `h` of Theorem 3A(1).
+* `kneeGap τ = ln(1 + e^{γ} τ) - Ein(τ)`, the function `g` of Theorem 3A(1).
 * `IsKneeRoot τ`: `τ > 0` and `e^{τ} = 1 + e^{γ} τ`, the equation of Theorem 3A(1).
 * `flux I μ i = (I μ)_i`; `IsContainment`: display (1); `depthModel`: display (2);
   `fluxBar`, `SlackFeasible`, `sStar`, `tStarTLSE`: the slack LP of Theorem 1 and its tolerance;
   `SlackDualFeasible`, `slackDualObjective`: the dual of that LP; `LPStrongDuality`: the statement of
   the linear-programming duality theorem.
-* `logOpacityRadius`: display (4), with the molecular, Mie and deck columns as one nonnegative matrix.
+* `logOpacityRadius`: display (4), taking arbitrary real parameters `h`, `r0`, matrix `K`, and
+  vector `c`. In `thm2A_gauge`, `h > 0` and positive weighted sums `(K c)_i > 0` are premises; in
+  `thm2B_lifting`, `h > 0` is the premise, nonnegative masked coefficients appear on both
+  existential sides, and positive weighted sums occur inside the radius-fit side and follow in
+  reverse from positive bounded multipliers and the lifted equalities (`K` is unrestricted real).
 * `opticalScaleHeight τ z = (-(d/dz) ln τ(z))⁻¹`, the scale height `H_τ` of Theorem 3B(1).
 * `eqMatHi`, `eqMatLo`: the equilibrated matrices of display (14).
-* `ar1 N ρ`: the AR(1) correlation matrix `R_{ij} = ρ^{|i-j|}`; `lambdaMax`: its largest eigenvalue
-  (for any real symmetric matrix); `BorellTIS N`: the Borell–TIS inequality for a standard Gaussian
-  vector in `ℝ^N`, used as a named hypothesis.
+* `ar1 N ρ`: the Toeplitz matrix formula `R_{ij} = ρ^{|i-j|}` for arbitrary real `ρ` (an AR(1)
+  correlation matrix on `|ρ| ≤ 1`; the eigenvalue theorems impose `0 ≤ ρ < 1`); `lambdaMax`: its
+  largest eigenvalue (for any real symmetric matrix); `BorellTIS N`: the Borell–TIS inequality for
+  a standard Gaussian vector in `ℝ^N`, used as a named hypothesis.
 -/
 
 @[expose] public section
@@ -61,7 +66,7 @@ noncomputable def einSlope (u : ℝ) : ℝ := if u = 0 then 1 else (1 - Real.exp
 /-- Theorem 3A(2): the slope `Φ'(u) = Φ(u)(1 - e^{-u})/u` (value `1` at `u = 0`). -/
 noncomputable def phiSlope (u : ℝ) : ℝ := phi u * einSlope u
 
-/-- Theorem 3A(1): `h(τ) = ln(1 + e^{γ} τ) - Ein(τ)`. -/
+/-- Theorem 3A(1): `g(τ) = ln(1 + e^{γ} τ) - Ein(τ)`. -/
 noncomputable def kneeGap (τ : ℝ) : ℝ :=
   Real.log (1 + Real.exp Real.eulerMascheroniConstant * τ) - ein τ
 
@@ -73,7 +78,7 @@ def IsKneeRoot (τ : ℝ) : Prop :=
 noncomputable def opticalScaleHeight (τ : ℝ → ℝ) (z : ℝ) : ℝ :=
   (-(deriv (fun x => Real.log (τ x)) z))⁻¹
 
-/-! ## Theorem 1: the finite-dictionary containment LP -/
+/-! ## Theorem 1: the linear program for starspot mixtures -/
 
 variable {N Q : ℕ}
 
@@ -133,8 +138,9 @@ def LPStrongDuality : Prop :=
 
 /-! ## Theorem 2: the log-opacity model -/
 
-/-- Display (4): `r(λ_i) = r₀ + h ln(∑_j K_{ij} c_j)`, the molecular, Mie and deck columns of the
-dictionary forming one matrix `K` with coefficients `c`. -/
+/-- Display (4): `r(λ_i) = r₀ + h ln(∑_j K_{ij} c_j)` for arbitrary real parameters `h`, `r0`,
+matrix `K`, and vector `c` (the paper interprets `K` as combining nonnegative molecular, Mie, and
+deck columns at positive scale `h > 0`). -/
 noncomputable def logOpacityRadius (h r0 : ℝ) (K : Fin N → Fin Q → ℝ) (c : Fin Q → ℝ) (i : Fin N) :
     ℝ :=
   r0 + h * Real.log (∑ j, K i j * c j)
@@ -153,7 +159,8 @@ noncomputable def eqMatLo (K : Fin N → Fin Q → ℝ) (rlo : Fin N → ℝ) (s
 
 /-! ## Theorem 4: correlated Gaussian noise -/
 
-/-- The AR(1) correlation matrix `R_{ij} = ρ^{|i-j|}`. -/
+/-- The Toeplitz matrix formula `R_{ij} = ρ^{|i-j|}` for arbitrary real `ρ` (giving the AR(1)
+correlation matrix on `|ρ| ≤ 1`; the compared eigenvalue theorems require `0 ≤ ρ < 1`). -/
 def ar1 (N : ℕ) (ρ : ℝ) : Matrix (Fin N) (Fin N) ℝ :=
   fun i j => ρ ^ Int.natAbs ((i : ℤ) - (j : ℤ))
 

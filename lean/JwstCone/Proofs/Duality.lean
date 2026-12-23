@@ -182,8 +182,10 @@ private lemma dual_setup (I : Fin N → Fin Q → ℝ) (D σ : Fin N → ℝ) (t
       fun j => by linarith [hv j],by linarith⟩
 
 /-- A free normalization multiplier is the difference of the two nonnegative
-multipliers for opposite normalization inequalities. The slack-column cost
-can be arbitrary, since a certificate against zero slack never pays it. -/
+multipliers for opposite normalization inequalities. For any slack-column `price`
+at least the weighted spectral multiplier sum (chosen equal to that sum in
+`thm1_farkas_proof`), weak duality bounds the dual objective by `price * s`,
+and when `s = 0` this upper bound is zero. -/
 private lemma weak_slack (I : Fin N → Fin Q → ℝ) (D σ : Fin N → ℝ) (t a b : ℝ)
     (u v : Fin Q → ℝ) (s : ℝ) (hf : SlackFeasible I D σ a b t u v s)
     (p m : Fin N → ℝ) (yhi ylo w price : ℝ)

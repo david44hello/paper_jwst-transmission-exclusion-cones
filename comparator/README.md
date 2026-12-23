@@ -1,6 +1,6 @@
 # Comparing the statements
 
-`Challenge.lean` states the theorems of `lean/JwstCone/Paper/Statements.lean` with their proofs left open. `comparator.json` lists them and permits only the axioms `propext`, `Classical.choice` and `Quot.sound`. `lake comparator` builds both sides in a sandbox and checks that each listed theorem is proved in the library with exactly the challenge's statement and only those axioms.
+`Challenge.lean` states 50 theorems of the paper *Starspots Alone Cannot Explain the JWST Spectrum of WASP-39b* with their proofs left open. It imports only Mathlib and repeats the definitions of `lean/JwstCone/Defs/`. `comparator.json` lists them and permits only the axioms `propext`, `Classical.choice` and `Quot.sound`. `lake comparator` builds both sides in a sandbox and checks that each listed theorem is proved in the library with exactly the challenge's statement and only those axioms.
 
 ## How to run
 
@@ -18,6 +18,6 @@
 
     "external_kernels": {"nanoda": ["/absolute/path/to/nanoda-0.4.32"]}
 
-with the path to your NanoDa 0.4.32 binary, and run the two commands above with `--config=comparator-nanoda.json`. The release was checked this way.
+with the path to your NanoDa 0.4.32 binary, and run the two commands above with `--config=comparator-nanoda.json`.
 
 Copyright (C) Dave Goel 2026–now. Licensed under the Apache License 2.0; see [LICENSE](../LICENSE).

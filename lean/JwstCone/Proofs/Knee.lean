@@ -24,8 +24,8 @@ noncomputable section
 
 local notation "γ" => Real.eulerMascheroniConstant
 
-/-! The sign of the derivative of the kneeGap is the sign of the distance
-between a line and the exponential. The line has slope exp γ. -/
+/-! For `x > 0`, the sign of the derivative of `kneeGap` equals the sign of the signed residual
+`1 + exp γ * x - exp x` (divided by a positive denominator on the positive ray). -/
 
 private def residual (x : ℝ) := 1 + exp γ * x - exp x
 

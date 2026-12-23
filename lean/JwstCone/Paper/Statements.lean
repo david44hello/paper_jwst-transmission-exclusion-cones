@@ -2,6 +2,7 @@
 module
 
 public import JwstCone.Defs.Basic
+public import JwstCone.Defs.Wasp39b
 public import JwstCone.Proofs.AnalyticResults
 public import JwstCone.Proofs.Concentration
 public import JwstCone.Proofs.Containment
@@ -10,20 +11,22 @@ public import JwstCone.Proofs.Digits
 public import JwstCone.Proofs.Duality
 public import JwstCone.Proofs.Scale
 public import JwstCone.Proofs.SectorResults
+public import JwstCone.Proofs.Extensions
+public import JwstCone.Proofs.Wasp39b
 
 /-!
-# Paper statements for "Geometrically Contained Stellar-Contamination Cones, Offset-Invariant
-Exponential-Lift Cloud- and Mie-Aerosol Exclusion Bounds, Non-Isothermal Terminator Sandwiches, and a
-Twelve-Planet JWST Transmission Audit"
+# Statements of the theorems in *Starspots Alone Cannot Explain the JWST Spectrum of WASP-39b* (third edition)
 
-One declaration per formalized claim, named by the theorem, part or display of the paper.
+This file states Theorems 1, 2A, 2B, 3A, 3B, 3C and 4 of the paper and the certificate for WASP-39b in
+Appendix F. `lake comparator` checks 50 statements: the 47 theorems of this file and the lemmas
+`instrument_slab`, `slab_contacts` and `rms_integral` of `Proofs/Consequences.lean`. Of these, 49 need no
+result from outside. One, `thm4_concentration` for display (15), takes the Gaussian concentration
+inequality `BorellTIS` as a hypothesis. No axioms are added.
 
-The mathematical content of Theorems 1, 2A, 2B, 3A, 3B, 3C and 4 is stated here. The observational
-audit (Sections 5–7: archival spectra, solver runs, simulations and their printed numbers) is a record
-of computer runs and is not formalized.
-
-One named hypothesis carries a cited result: `BorellTIS` (the Borell–TIS Gaussian concentration
-inequality), in `thm4_concentration`.
+The certificate of Appendix F is proved for the numbers printed in the paper, including their rounding.
+Lean does not check how these numbers were obtained from the JWST data and the stellar models. The
+following is also outside Lean: the bound of `6.1` error bars without shifts, the conditions on the
+share of cool material, the second transit, WASP-107b, and all fits and simulations.
 -/
 
 @[expose] public section
@@ -52,8 +55,9 @@ theorem eq1_brightness_example :
       depthModel (![![1, 1]] : Fin 1 → Fin 2 → ℝ) ![0, 1 / 10] ![9 / 10, 0] 0 = 1 / 10 :=
   eq1_brightness_example_proof
 
-/-- Displays (3a)–(3b) (Charnes–Cooper): for a configuration satisfying display (1), the tolerance
-`|D_obs,i - D_model,i| ≤ t σ_i` is the pair of linear inequalities (3a), (3b). -/
+/-- Displays (3a)–(3b) (Charnes–Cooper): for strictly positive intensities `I > 0` and a
+configuration satisfying display (1), the tolerance `|D_obs,i - D_model,i| ≤ t σ_i` is equivalent to
+the pair of linear inequalities (3a), (3b). -/
 theorem thm1_charnes_cooper (I : Fin N → Fin Q → ℝ) (Dobs σ : Fin N → ℝ) (D0min D0max t : ℝ)
     (μocc μunocc : Fin Q → ℝ) (hI : ∀ i q, 0 < I i q)
     (hμ : IsContainment D0min D0max μocc μunocc) (i : Fin N) :
@@ -62,7 +66,7 @@ theorem thm1_charnes_cooper (I : Fin N → Fin Q → ℝ) (Dobs σ : Fin N → �
         -(Dobs i - 1 + t * σ i) * flux I μocc i - (Dobs i + t * σ i) * flux I μunocc i ≤ 0) :=
   thm1_charnes_cooper_proof I Dobs σ D0min D0max t μocc μunocc hI hμ i
 
-/-- Remark on the `L₂` TLSE loss: with `N = 1`, `I = (1, 2)`, `μ_occ = (1/2, 0)`,
+/-- Remark on squared residuals: with `N = 1`, `I = (1, 2)`, `μ_occ = (1/2, 0)`,
 `μ_unocc = ((1-x)/2, x/2)` and `D_obs = 1`, the model depth is `1/(2+x)`, the squared residual
 `(1 - 1/(2+x))²` has second derivative `(-2-4x)/(2+x)⁴ < 0` on `[0, 1]`, and it is not convex there. -/
 theorem remark_L2_nonconvex :
@@ -74,8 +78,8 @@ theorem remark_L2_nonconvex :
       ¬ ConvexOn ℝ (Set.Icc (0 : ℝ) 1) (fun x : ℝ => (1 - 1 / (2 + x)) ^ 2) :=
   remark_L2_nonconvex_proof
 
-/-- Theorem 1(1): the slack LP is feasible, its slack is bounded below by `0`, and its minimum
-`s*(t)` is attained. -/
+/-- Theorem 1(1): for `Q > 0`, positive `I` and `σ`, `0 < D₀^min ≤ D₀^max < 1`, and `t ≥ 0`, the
+slack LP is feasible, its slack is bounded below by `0`, and its minimum `s*(t)` is attained. -/
 theorem thm1_feasible (I : Fin N → Fin Q → ℝ) (Dobs σ : Fin N → ℝ) (D0min D0max t : ℝ)
     (hQ : 0 < Q) (hI : ∀ i q, 0 < I i q) (hσ : ∀ i, 0 < σ i) (h0 : 0 < D0min)
     (h01 : D0min ≤ D0max) (h1 : D0max < 1) (ht : 0 ≤ t) :
@@ -85,8 +89,9 @@ theorem thm1_feasible (I : Fin N → Fin Q → ℝ) (Dobs σ : Fin N → ℝ) (D
         SlackFeasible I Dobs σ D0min D0max t μocc μunocc (sStar I Dobs σ D0min D0max t) :=
   thm1_feasible_proof I Dobs σ D0min D0max t hQ hI hσ h0 h01 h1 ht
 
-/-- Theorem 1(1): strong duality with zero primal–dual gap: the dual of the slack LP attains the
-value `s*(t)`, and no dual-feasible point exceeds it. -/
+/-- Theorem 1(1): for `Q > 0`, positive `I` and `σ`, `0 < D₀^min ≤ D₀^max < 1`, and `t ≥ 0`, strong
+duality holds with zero primal–dual gap: the dual of the slack LP attains `s*(t)`, and no
+dual-feasible point exceeds it. -/
 theorem thm1_strong_duality (I : Fin N → Fin Q → ℝ) (Dobs σ : Fin N → ℝ)
     (D0min D0max t : ℝ) (hQ : 0 < Q) (hI : ∀ i q, 0 < I i q) (hσ : ∀ i, 0 < σ i)
     (h0 : 0 < D0min) (h01 : D0min ≤ D0max) (h1 : D0max < 1) (ht : 0 ≤ t) :
@@ -96,8 +101,8 @@ theorem thm1_strong_duality (I : Fin N → Fin Q → ℝ) (Dobs σ : Fin N → �
         slackDualObjective D0min D0max yhi ylo w ≤ sStar I Dobs σ D0min D0max t :=
   thm1_strong_duality_proof I Dobs σ D0min D0max t hQ hI hσ h0 h01 h1 ht
 
-/-- Theorem 1(2): the observed spectrum lies within `t σ_D` of the containment set (1)–(2) if and only
-if `s*(t) = 0`. -/
+/-- Theorem 1(2): for `Q > 0`, positive `I` and `σ`, `0 < D₀^min ≤ D₀^max < 1`, and `t ≥ 0`, the
+observed spectrum lies within `t σ_D` of the containment set (1)–(2) if and only if `s*(t) = 0`. -/
 theorem thm1_within_iff (I : Fin N → Fin Q → ℝ) (Dobs σ : Fin N → ℝ) (D0min D0max t : ℝ)
     (hQ : 0 < Q) (hI : ∀ i q, 0 < I i q) (hσ : ∀ i, 0 < σ i) (h0 : 0 < D0min)
     (h01 : D0min ≤ D0max) (h1 : D0max < 1) (ht : 0 ≤ t) :
@@ -106,8 +111,9 @@ theorem thm1_within_iff (I : Fin N → Fin Q → ℝ) (Dobs σ : Fin N → ℝ) 
         ∀ i, |Dobs i - depthModel I μocc μunocc i| ≤ t * σ i :=
   thm1_within_iff_proof I Dobs σ D0min D0max t hQ hI hσ h0 h01 h1 ht
 
-/-- Theorem 1(2): `t*_TLSE` is attained, `s*(t*_TLSE) = 0`, and `s*(t) = 0` exactly for
-`t ≥ t*_TLSE` (so bisection determines it). -/
+/-- Theorem 1(2): for `Q > 0`, positive `I` and `σ`, and `0 < D₀^min ≤ D₀^max < 1`, `t*_TLSE ≥ 0` is
+attained, `s*(t*_TLSE) = 0`, and on `t ≥ 0` the zero-slack set is exactly the upper ray
+`t ≥ t*_TLSE` (numerical bisection is outside the formalization). -/
 theorem thm1_tStar_attained (I : Fin N → Fin Q → ℝ) (Dobs σ : Fin N → ℝ) (D0min D0max : ℝ)
     (hQ : 0 < Q) (hI : ∀ i q, 0 < I i q) (hσ : ∀ i, 0 < σ i) (h0 : 0 < D0min)
     (h01 : D0min ≤ D0max) (h1 : D0max < 1) :
@@ -116,8 +122,9 @@ theorem thm1_tStar_attained (I : Fin N → Fin Q → ℝ) (Dobs σ : Fin N → �
       ∀ t, 0 ≤ t → (sStar I Dobs σ D0min D0max t = 0 ↔ tStarTLSE I Dobs σ D0min D0max ≤ t) :=
   thm1_tStar_attained_proof I Dobs σ D0min D0max hQ hI hσ h0 h01 h1
 
-/-- Theorem 1(3): a Farkas certificate `(y⁺, y⁻, y_hi, y_lo ≥ 0, v)` with `A_ubᵀ y + v 1 ≥ 0` and
-`y_hi D₀^max - y_lo D₀^min + v < 0` proves that no configuration satisfying (1) lies within `t σ_D`. -/
+/-- Theorem 1(3): for strictly positive intensities `I > 0`, a real Farkas certificate
+`(y⁺, y⁻, y_hi, y_lo ≥ 0, v)` with `A_ubᵀ y + v 1 ≥ 0` and `y_hi D₀^max - y_lo D₀^min + v < 0`
+proves that no configuration satisfying (1) lies within `t σ_D`. -/
 theorem thm1_farkas (I : Fin N → Fin Q → ℝ) (Dobs σ : Fin N → ℝ) (D0min D0max t : ℝ)
     (hI : ∀ i q, 0 < I i q) (yp ym : Fin N → ℝ) (yhi ylo v : ℝ)
     (hyp : ∀ i, 0 ≤ yp i) (hym : ∀ i, 0 ≤ ym i) (hyhi : 0 ≤ yhi) (hylo : 0 ≤ ylo)
@@ -129,10 +136,25 @@ theorem thm1_farkas (I : Fin N → Fin Q → ℝ) (Dobs σ : Fin N → ℝ) (D0m
         ∀ i, |Dobs i - depthModel I μocc μunocc i| ≤ t * σ i :=
   thm1_farkas_proof I Dobs σ D0min D0max t hI yp ym yhi ylo v hyp hym hyhi hylo hocc hunocc hneg
 
+/-- Theorem 1(3), existence of a certificate from a positive attained slack: under the Theorem 1 LP
+hypotheses, whenever `0 < s*(t)`, the attained dual yields real multipliers `(y⁺, y⁻, y_hi, y_lo ≥ 0, v)` with `v = -w`
+satisfying all premises of `thm1_farkas` (hence ruling out every contained fit within `t σ`). -/
+theorem thm1_farkas_of_pos (I : Fin N → Fin Q → ℝ) (Dobs σ : Fin N → ℝ) (D0min D0max t : ℝ)
+    (hQ : 0 < Q) (hI : ∀ i q, 0 < I i q) (hσ : ∀ i, 0 < σ i) (h0 : 0 < D0min)
+    (h01 : D0min ≤ D0max) (h1 : D0max < 1) (ht : 0 ≤ t)
+    (hpos : 0 < sStar I Dobs σ D0min D0max t) :
+    ∃ (yp ym : Fin N → ℝ) (yhi ylo v : ℝ),
+      (∀ i, 0 ≤ yp i) ∧ (∀ i, 0 ≤ ym i) ∧ 0 ≤ yhi ∧ 0 ≤ ylo ∧
+      (∀ q, 0 ≤ (∑ i, (yp i * (Dobs i - 1 - t * σ i) - ym i * (Dobs i - 1 + t * σ i)) * I i q)
+        + yhi - ylo + v) ∧
+      (∀ q, 0 ≤ (∑ i, (yp i * (Dobs i - t * σ i) - ym i * (Dobs i + t * σ i)) * I i q) + v) ∧
+      yhi * D0max - ylo * D0min + v < 0 :=
+  thm1_farkas_of_pos_proof I Dobs σ D0min D0max t hQ hI hσ h0 h01 h1 ht hpos
+
 /-! ## Theorem 2 -/
 
-/-- Theorem 2A: the rescaling (5) leaves display (4) invariant and preserves nonnegativity,
-coefficient ratios and zero coefficients. -/
+/-- Theorem 2A: for `h > 0` and positive weighted sums `(K c)_i > 0`, the rescaling (5) leaves
+display (4) invariant and preserves nonnegativity, coefficient ratios, and zero coefficients. -/
 theorem thm2A_gauge (h r0 Δr : ℝ) (hh : 0 < h) (K : Fin N → Fin Q → ℝ) (c : Fin Q → ℝ)
     (hpos : ∀ i, 0 < ∑ j, K i j * c j) :
     (∀ i, logOpacityRadius h (r0 + Δr) K (Real.exp (-Δr / h) • c) i =
@@ -142,10 +164,10 @@ theorem thm2A_gauge (h r0 Δr : ℝ) (hh : 0 < h) (K : Fin N → Fin Q → ℝ) 
       ∀ j, (Real.exp (-Δr / h) • c) j = 0 ↔ c j = 0 :=
   thm2A_gauge_proof h r0 Δr hh K c hpos
 
-/-- Theorem 2B: display (4) without the excluded columns holds with bounded channel offsets
-`|Δr_m| ≤ δ_m` (`Δr_0 = 0`) if and only if the linear system (6) has a solution with multipliers
-`α_m ∈ [e^{-δ_m/h}, e^{δ_m/h}]` (`α_0 = 1`) and nonnegative coefficients. Channel `0` is the reference;
-`allowed` marks the dictionary columns kept. -/
+/-- Theorem 2B: for `h > 0`, display (4) without the excluded columns holds with bounded channel
+offsets `|Δr_m| ≤ δ_m` (`Δr_0 = 0`) if and only if the linear system (6) has a solution with
+multipliers `α_m ∈ [e^{-δ_m/h}, e^{δ_m/h}]` (`α_0 = 1`) and nonnegative coefficients. Channel `0` is
+the reference; `allowed` marks the columns kept. -/
 theorem thm2B_lifting {M : ℕ} (K : Fin N → Fin Q → ℝ) (allowed : Fin Q → Prop)
     (ch : Fin N → Fin (M + 1)) (robs : Fin N → ℝ) (δ : Fin (M + 1) → ℝ) (h rbar : ℝ) (hh : 0 < h) :
     (∃ Δr : Fin (M + 1) → ℝ, Δr 0 = 0 ∧ (∀ m, |Δr m| ≤ δ m) ∧
@@ -182,8 +204,8 @@ theorem eq7_isothermal (H τ0 R : ℝ) (hH : 0 < H) (hτ0 : 0 < τ0) :
 theorem thm3A_root_unique : ∃! τ : ℝ, IsKneeRoot τ :=
   thm3A_root_unique_proof
 
-/-- Theorem 3A(1): `h ≥ 0` on `[0, ∞)`, `h(0) = 0`, `h(τ) → 0` as `τ → ∞`, the unique global maximum
-of `h` on `[0, ∞)` is at `τ*`, and its value is `Δ_knee = τ* - Ein(τ*)` (display (9)). -/
+/-- Theorem 3A(1): `g ≥ 0` on `[0, ∞)`, `g(0) = 0`, `g(τ) → 0` as `τ → ∞`, the unique global maximum
+of `g` on `[0, ∞)` is at `τ*`, and its value is `Δ_knee = τ* - Ein(τ*)` (display (9)). -/
 theorem thm3A_kneeGap (τs : ℝ) (hτs : IsKneeRoot τs) :
     kneeGap 0 = 0 ∧ Tendsto kneeGap atTop (𝓝 0) ∧ (∀ τ, 0 ≤ τ → 0 ≤ kneeGap τ) ∧
       (∀ τ, 0 ≤ τ → τ ≠ τs → kneeGap τ < kneeGap τs) ∧ kneeGap τs = τs - ein τs :=
@@ -219,8 +241,8 @@ theorem thm3A_lower_factor (τs : ℝ) (hτs : IsKneeRoot τs) :
     (0.7973308796 : ℝ) < Real.exp (-(τs - ein τs)) :=
   thm3A_lower_factor_proof τs hτs
 
-/-- Display (10): the closed slab. For `κ > 0` and `τ_lift ≥ 0`, the lifted cloud deck
-`κ Φ(τ_lift/κ)` (the value of `α_{m(i)} y_i^raw(h)` under the model) satisfies
+/-- Display (10): the closed perspective slab. For `κ > 0` and `τ_lift ≥ 0`, `κ Φ(τ_lift/κ)`
+(linked to the channel-shifted radius model in `instrument_slab`, with both contacts in `slab_contacts`) satisfies
 `e^{-Δ_knee}(κ + e^{γ} τ_lift) ≤ κ Φ(τ_lift/κ) ≤ κ + e^{γ} τ_lift`, with equality on the left at
 `τ_lift = κ τ*`. -/
 theorem thm3A_slab (τs : ℝ) (hτs : IsKneeRoot τs) (κ τl : ℝ) (hκ : 0 < κ) (hτl : 0 ≤ τl) :
@@ -248,9 +270,9 @@ theorem thm3A_phi_strict : StrictMonoOn phi (Set.Ioi 0) ∧ StrictConvexOn ℝ (
 theorem thm3A_phi_slope_zero : HasDerivAt phi (phiSlope 0) 0 :=
   thm3A_phi_slope_zero_proof
 
-/-- Theorem 3A(2): the perspective `κ Φ(τ_lift/κ)` is the supremum over `u ≥ 0` of the tangent
-values `(Φ(u) - u Φ'(u)) κ + Φ'(u) τ_lift`, attained; each tangent value lies strictly below it away
-from the contact point `u = τ_lift/κ`. -/
+/-- Theorem 3A(2): for `κ > 0` and `τ_lift ≥ 0`, the perspective `κ Φ(τ_lift/κ)` is the greatest
+value over `u ≥ 0` of the tangents `(Φ(u) - u Φ'(u)) κ + Φ'(u) τ_lift`, attained; each tangent
+value lies strictly below it away from the contact point `u = τ_lift/κ`. -/
 theorem thm3A_perspective (κ τl : ℝ) (hκ : 0 < κ) (hτl : 0 ≤ τl) :
     IsGreatest {v | ∃ u : ℝ, 0 ≤ u ∧ v = (phi u - u * phiSlope u) * κ + phiSlope u * τl}
         (κ * phi (τl / κ)) ∧
@@ -260,8 +282,9 @@ theorem thm3A_perspective (κ τl : ℝ) (hκ : 0 < κ) (hτl : 0 ≤ τl) :
 
 /-! ## Theorem 3B -/
 
-/-- Theorem 3B(1), display (12): if `τ` decreases strictly from `τ_bot = τ(R_bot)` to `0` and
-`H_τ,min ≤ H_τ(z) ≤ H_τ,max` for `z ≥ R_bot`, then
+/-- Theorem 3B(1), display (12): if `τ` is differentiable, strictly positive, and strictly decreasing
+on `[R_bot, ∞)` with `τ(z) → 0` as `z → ∞`, and `0 < H_τ,min ≤ H_τ(z) ≤ H_τ,max` for all
+`z ≥ R_bot`, then `1 - e^{-τ(z)}` is integrable on `(R_bot, ∞)` and
 `H_τ,min Ein(τ_bot) ≤ ∫_{R_bot}^∞ (1 - e^{-τ(z)}) dz ≤ H_τ,max Ein(τ_bot)`. -/
 theorem thm3B1_nonisothermal (τ : ℝ → ℝ) (Rbot Hmin Hmax : ℝ)
     (hdiff : ∀ z, Rbot ≤ z → DifferentiableAt ℝ τ z) (hpos : ∀ z, Rbot ≤ z → 0 < τ z)
@@ -280,8 +303,10 @@ theorem thm3B2_sandwich {M : ℕ} (w τ : Fin M → ℝ) (hw : ∀ ℓ, 0 ≤ w 
       ∑ ℓ, w ℓ * ein (τ ℓ) ≤ ein (∑ ℓ, w ℓ * τ ℓ) :=
   thm3B2_sandwich_proof w τ hw hw1 hτ
 
-/-- Theorem 3B(2), lifted space, finite `M`: with `R_ℓ = R_bot + H Ein(τ_ℓ)` and
-`R_arith = ∑ w_ℓ R_ℓ`, `exp((R_arith - R_bot)/H) = ∏ Φ(τ_ℓ)^{w_ℓ} ≤ ∑ w_ℓ Φ(τ_ℓ) ≤ 1 + e^{γ} ∑ w_ℓ τ_ℓ`. -/
+/-- Theorem 3B(2), lifted space, finite `M`: for normalized nonnegative weights `w` (`w_ℓ ≥ 0`,
+`∑ w_ℓ = 1`), positive optical depths `τ_ℓ > 0`, and positive scale height `H > 0`, with
+`R_ℓ = R_bot + H Ein(τ_ℓ)` and `R_arith = ∑ w_ℓ R_ℓ`,
+`exp((R_arith - R_bot)/H) = ∏ Φ(τ_ℓ)^{w_ℓ} ≤ ∑ w_ℓ Φ(τ_ℓ) ≤ 1 + e^{γ} ∑ w_ℓ τ_ℓ`. -/
 theorem thm3B2_lifted {M : ℕ} (w τ : Fin M → ℝ) (hw : ∀ ℓ, 0 ≤ w ℓ) (hw1 : ∑ ℓ, w ℓ = 1)
     (hτ : ∀ ℓ, 0 < τ ℓ) (Rbot H : ℝ) (hH : 0 < H) :
     Real.exp ((∑ ℓ, w ℓ * (Rbot + H * ein (τ ℓ)) - Rbot) / H) = ∏ ℓ, phi (τ ℓ) ^ w ℓ ∧
@@ -289,7 +314,8 @@ theorem thm3B2_lifted {M : ℕ} (w τ : Fin M → ℝ) (hw : ∀ ℓ, 0 ≤ w �
       ∑ ℓ, w ℓ * phi (τ ℓ) ≤ 1 + Real.exp Real.eulerMascheroniConstant * ∑ ℓ, w ℓ * τ ℓ :=
   thm3B2_lifted_proof w τ hw hw1 hτ Rbot H hH
 
-/-- Theorem 3B(2), finite `M`: with `R_ℓ = R_bot + H Ein(τ_ℓ)`, `R_bot > 0`:
+/-- Theorem 3B(2), finite `M`: for normalized nonnegative weights `w`, positive `τ_ℓ`, and
+`R_bot, H, R_⋆ > 0`, with `R_ℓ = R_bot + H Ein(τ_ℓ)`:
 `R_arith ≤ R_RMS ≤ R_arith + Var_w(ΔR_ℓ)/(2 R_bot)` (the printed `O(Var_w(ΔR_ℓ)/R_bot)` with the
 constant `1/2`), the lower bound of (13) carries over to `D_eff = R_⋆^{-2} ∑ w_ℓ R_ℓ²`, and the upper
 bound of (13) holds for `R_RMS` up to the same variance correction. -/
@@ -318,19 +344,39 @@ theorem thm3B2_measure {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsPro
       ∫ ω, phi (τ ω) ∂P ≤ 1 + Real.exp Real.eulerMascheroniConstant * ∫ ω, τ ω ∂P :=
   thm3B2_measure_proof P τ hτm hτ hint hlog
 
+/-- Theorem 3B(2), continuous limit `M = ∞` radius-to-depth and `R_RMS` variance-correction
+bounds: on a probability space with positive
+measurable `τ`, finite `E[τ]`, `E[|ln τ|]`, and `E[R²]` for `R = R_bot + H Ein(τ)` (`R_bot, H, R_⋆ > 0`),
+proves `R_arith ≤ R_RMS ≤ R_arith + Var(R)/(2 R_bot)`, transfers the lower bound to area-averaged
+transit depth `D_eff = R_⋆^{-2} E[R²]`, and transfers the upper bound to `R_RMS` with the same
+variance correction. -/
+theorem thm3B2_measure_rms {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
+    (τ : Ω → ℝ) (hτm : Measurable τ) (hτ : ∀ ω, 0 < τ ω) (hint : Integrable τ P)
+    (hlog : Integrable (fun ω => Real.log (τ ω)) P)
+    (Rbot H Rstar : ℝ) (hRbot : 0 < Rbot) (hH : 0 < H) (hRstar : 0 < Rstar)
+    (hR2 : Integrable (fun ω => (Rbot + H * ein (τ ω)) ^ 2) P) :
+    let R := fun ω => Rbot + H * ein (τ ω)
+    let m := ∫ ω, R ω ∂P
+    let q := ∫ ω, R ω ^ 2 ∂P
+    m ≤ Real.sqrt q ∧
+      Real.sqrt q ≤ m + (∫ ω, (R ω - m) ^ 2 ∂P) / (2 * Rbot) ∧
+      (Rbot + H * ein (Real.exp (∫ ω, Real.log (τ ω) ∂P))) ^ 2 / Rstar ^ 2 ≤ q / Rstar ^ 2 ∧
+      Real.sqrt q ≤ Rbot + H * ein (∫ ω, τ ω ∂P) + (∫ ω, (R ω - m) ^ 2 ∂P) / (2 * Rbot) :=
+  thm3B2_measure_rms_proof P τ hτm hτ hint hlog Rbot H Rstar hRbot hH hRstar hR2
+
 /-! ## Theorem 3C -/
 
-/-- Theorem 3C, first case: `D⁺ < 0` gives an empty intersection with `[0, ∞)`, `D⁺ = 0` gives `{0}`,
-and `D⁺ ≤ 0` leaves no positive depth in the box. -/
+/-- Theorem 3C, first case: `D⁺ < 0` gives an empty intersection with `[0, ∞)`, `D⁺ = 0` with
+`D⁻ ≤ 0` gives `{0}`, and `D⁺ ≤ 0` leaves no positive depth in the box. -/
 theorem thm3C_sign (Dminus Dplus : ℝ) :
     (Dplus < 0 → Set.Icc Dminus Dplus ∩ Set.Ici 0 = ∅) ∧
       (Dplus = 0 → Dminus ≤ 0 → Set.Icc Dminus Dplus ∩ Set.Ici 0 = {0}) ∧
       (Dplus ≤ 0 → ∀ D ∈ Set.Icc Dminus Dplus, ¬ 0 < D) :=
   thm3C_sign_proof Dminus Dplus
 
-/-- Theorem 3C, second case: `D ↦ exp((√D - r̄)/h)` is strictly increasing on `[0, ∞)`, and a depth
-`D ≥ 0` lies in `[max(D⁻, 0), D⁺]` if and only if its lifted value lies in `[e^{e⁻}, e^{e⁺}]`; when
-`D⁻ ≤ 0`, the closed box contains `(0, D⁺]`. -/
+/-- Theorem 3C, second case: for `h > 0` and `D⁺ > 0`, `D ↦ exp((√D - r̄)/h)` is strictly increasing
+on `[0, ∞)`, and a depth `D ≥ 0` lies in `[max(D⁻, 0), D⁺]` if and only if its lifted value lies in
+`[e^{e⁻}, e^{e⁺}]`; when `D⁻ ≤ 0`, the closed box contains `(0, D⁺]`. -/
 theorem thm3C_lift (h rbar Dminus Dplus : ℝ) (hh : 0 < h) (hDp : 0 < Dplus) :
     StrictMonoOn (fun D : ℝ => Real.exp ((Real.sqrt D - rbar) / h)) (Set.Ici 0) ∧
       (∀ D, 0 ≤ D → (D ∈ Set.Icc (max Dminus 0) Dplus ↔
@@ -340,9 +386,11 @@ theorem thm3C_lift (h rbar Dminus Dplus : ℝ) (hh : 0 < h) (hDp : 0 < Dplus) :
       (Dminus ≤ 0 → Set.Ioc 0 Dplus ⊆ Set.Icc (max Dminus 0) Dplus) :=
   thm3C_lift_proof h rbar Dminus Dplus hh hDp
 
-/-- Theorem 3C: a depth in `[max(D⁻, 0), D⁺]` whose lifted value lies in the slab
-`c k ≤ exp((√D - r̄)/h) ≤ k` (`k = (K c)_i`, `c = e^{-Δ_knee}` or a smaller positive factor) gives the
-slab constraints `e^{e⁻} ≤ k ≤ e^{e⁺}/c`. -/
+/-- Theorem 3C: for `h > 0` and positive lower slab factor `cl > 0`, a depth `D ≥ 0` in
+`[max(D⁻, 0), D⁺]` whose lifted value lies in the slab `cl * k ≤ exp((√D - r̄)/h) ≤ k`
+(for a free real scalar `k`, specialized to `(K c)_i` in `thm3C_cloud_exclusion`, and e.g.
+`cl = e^{-Δ_knee}` or a smaller positive factor) gives the necessary slab constraints
+`e^{e⁻} ≤ k ≤ e^{e⁺}/cl`. -/
 theorem thm3C_slab_necessary (h rbar Dminus Dplus D k cl : ℝ) (hh : 0 < h) (hcl : 0 < cl)
     (hD0 : 0 ≤ D) (hD : D ∈ Set.Icc (max Dminus 0) Dplus)
     (hslab : cl * k ≤ Real.exp ((Real.sqrt D - rbar) / h) ∧
@@ -352,7 +400,8 @@ theorem thm3C_slab_necessary (h rbar Dminus Dplus D k cl : ℝ) (hh : 0 < h) (hc
   thm3C_slab_necessary_proof h rbar Dminus Dplus D k cl hh hcl hD0 hD hslab
 
 /-- Theorem 3C, display (14b): for any column shifts `s` and row levels `r^lo`, the equilibrated
-system in `c̃ = e^{s} c ≥ 0` is the slab system `e^{e⁻_i} ≤ (K c)_i`, `c (K c)_i ≤ e^{e⁺_i}`. -/
+system in `c̃ = e^{s} c ≥ 0` is equivalent to the slab system `e^{e⁻_i} ≤ (K c)_i`,
+`cl * (K c)_i ≤ e^{e⁺_i}` for entrywise nonnegative `K ≥ 0`, `c ≥ 0`, and positive factor `cl > 0`. -/
 theorem thm3C_equilibration (K : Fin N → Fin Q → ℝ) (hK : ∀ i j, 0 ≤ K i j)
     (eplus eminus rlo : Fin N → ℝ) (s : Fin Q → ℝ) (cl : ℝ) (hcl : 0 < cl) (c : Fin Q → ℝ)
     (hc : ∀ j, 0 ≤ c j) :
@@ -361,9 +410,10 @@ theorem thm3C_equilibration (K : Fin N → Fin Q → ℝ) (hK : ∀ i j, 0 ≤ K
       ∀ i, Real.exp (eminus i) ≤ ∑ j, K i j * c j ∧ cl * ∑ j, K i j * c j ≤ Real.exp (eplus i) :=
   thm3C_equilibration_proof K hK eplus eminus rlo s cl hcl c hc
 
-/-- Theorem 3C, display (14): with `s_j ≥ ln K_{ij} - e⁺_i` and `r^lo_i ≥ max(e⁻_i, ln K_{ij} - s_j)`
-over the positive entries (the printed maxima are such choices), the entries of `M̃^hi` and `M̃^lo`
-lie in `[0, 1]` and the right-hand sides `-exp(e⁻_i - r^lo_i)` lie in `[-1, 0]`. -/
+/-- Theorem 3C, display (14): for entrywise nonnegative `K ≥ 0`, with `e⁻_i ≤ r^lo_i` on every row
+`i` (including zero rows) and `s_j ≥ ln K_{ij} - e⁺_i`, `r^lo_i ≥ ln K_{ij} - s_j` on every positive
+entry `K_{ij} > 0` (the printed maxima are such choices), the entries of `M̃^hi` and `M̃^lo` lie in
+`[0, 1]` and the right-hand sides `-exp(e⁻_i - r^lo_i)` lie in `[-1, 0]`. -/
 theorem thm3C_equilibration_bounds (K : Fin N → Fin Q → ℝ) (hK : ∀ i j, 0 ≤ K i j)
     (eplus eminus rlo : Fin N → ℝ) (s : Fin Q → ℝ)
     (hs : ∀ i j, 0 < K i j → Real.log (K i j) - eplus i ≤ s j) (hr : ∀ i, eminus i ≤ rlo i)
@@ -386,8 +436,8 @@ theorem thm3C_printed_shifts (K : Fin N → Fin Q → ℝ) (eplus eminus : Fin N
         ∀ i, rlo i = eminus i ∨ ∃ j, 0 < K i j ∧ rlo i = Real.log (K i j) - s j :=
   thm3C_printed_shifts_proof K eplus eminus hcol
 
-/-- Theorem 3C: a dual witness `u, v ≥ 0` with `c Kᵀ u ≥ Kᵀ v` columnwise and
-`∑ u_i e^{e⁺_i} < ∑ v_i e^{e⁻_i}` proves that the slab system has no solution `c ≥ 0`. -/
+/-- Theorem 3C: a real dual witness `u, v ≥ 0` with `cl * (Kᵀ u) ≥ Kᵀ v` columnwise and
+`∑ u_i e^{e⁺_i} < ∑ v_i e^{e⁻_i}` proves that the slab system with factor `cl` has no solution `c ≥ 0`. -/
 theorem thm3C_slab_farkas (K : Fin N → Fin Q → ℝ) (eplus eminus : Fin N → ℝ) (cl : ℝ)
     (u v : Fin N → ℝ) (hu : ∀ i, 0 ≤ u i) (hv : ∀ i, 0 ≤ v i)
     (hcol : ∀ j, ∑ i, K i j * v i ≤ cl * ∑ i, K i j * u i)
@@ -395,6 +445,29 @@ theorem thm3C_slab_farkas (K : Fin N → Fin Q → ℝ) (eplus eminus : Fin N �
     ¬ ∃ c : Fin Q → ℝ, (∀ j, 0 ≤ c j) ∧
         ∀ i, Real.exp (eminus i) ≤ ∑ j, K i j * c j ∧ cl * ∑ j, K i j * c j ≤ Real.exp (eplus i) :=
   thm3C_slab_farkas_proof K eplus eminus cl u v hu hv hcol hgap
+
+/-- Theorem 3C(4), from the cloud radii to the exclusion: for arbitrary nonnegative opacity templates
+`S ≥ 0`, positive knee root `τ*`, `h > 0`, positive lower factor `0 < cl ≤ e^{-(τ* - Ein(τ*))}`, and a real
+dual witness `(u, v ≥ 0)` on the shared matrix `K` (one deck column `1` plus `e^γ`-scaled
+opacity columns) with column domination and strict gap, no cloud deck radius `rcloud`, shared
+nonnegative weights `w ≥ 0`, and nonnegative radii `r ≥ 0` satisfy both `r_i = rcloud + h Ein((S w)_i)`
+and `r_i² ∈ [max(D⁻_i, 0), D⁺_i]` across all bins. Derived end-to-end via `instrument_slab` at
+`d = 0`, `Real.sqrt_sq`, `thm3C_slab_necessary`, and `thm3C_slab_farkas` on one shared nonnegative
+coefficient vector `c = Fin.cases κ (κ • w)`. -/
+theorem thm3C_cloud_exclusion (τs h rbar cl : ℝ) (hτs : IsKneeRoot τs) (hh : 0 < h)
+    (hcl : 0 < cl) (hcl_le : cl ≤ Real.exp (-(τs - ein τs)))
+    (S : Fin N → Fin Q → ℝ) (hS : ∀ i j, 0 ≤ S i j)
+    (Dminus Dplus : Fin N → ℝ) (u v : Fin N → ℝ) (hu : ∀ i, 0 ≤ u i) (hv : ∀ i, 0 ≤ v i)
+    (hcol : ∀ j : Fin (Q + 1),
+      ∑ i, (Fin.cases (1 : ℝ) (fun k => Real.exp Real.eulerMascheroniConstant * S i k) j) * v i ≤
+        cl * ∑ i, (Fin.cases (1 : ℝ) (fun k => Real.exp Real.eulerMascheroniConstant * S i k) j) * u i)
+    (hgap : ∑ i, u i * Real.exp ((Real.sqrt (Dplus i) - rbar) / h) <
+      ∑ i, v i * Real.exp ((Real.sqrt (max (Dminus i) 0) - rbar) / h)) :
+    ¬ ∃ (rcloud : ℝ) (w : Fin Q → ℝ) (r : Fin N → ℝ),
+      (∀ j, 0 ≤ w j) ∧ (∀ i, 0 ≤ r i) ∧
+      (∀ i, r i = rcloud + h * ein (∑ j, S i j * w j)) ∧
+      (∀ i, r i ^ 2 ∈ Set.Icc (max (Dminus i) 0) (Dplus i)) :=
+  thm3C_cloud_exclusion_proof τs h rbar cl hτs hh hcl hcl_le S hS Dminus Dplus u v hu hv hcol hgap
 
 /-! ## Theorem 4 -/
 
@@ -414,7 +487,7 @@ theorem thm4_lipschitz {N : ℕ} [NeZero N] (R A : Matrix (Fin N) (Fin N) ℝ) (
 
 /-- Theorem 4, display (15), given the Borell–TIS inequality: for `ε = A z` with `A Aᵀ = R`,
 `R` positive definite, `z` standard Gaussian, and `μ₀` in the convex cone `𝒦`,
-`P(dist(μ₀ + ε, 𝒦) ≥ E[dist(ε, 𝒦)] + t) ≤ exp(-t²/(2 λ_max(R)))`. -/
+`P(dist(μ₀ + ε, 𝒦) ≥ E[dist(ε, 𝒦)] + t) ≤ exp(-t²/(2 λ_max(R)))` for every `t ≥ 0`. -/
 theorem thm4_concentration {N : ℕ} [NeZero N] (hBTIS : BorellTIS N)
     (R A : Matrix (Fin N) (Fin N) ℝ) (hR : R.IsHermitian) (hRpd : R.PosDef)
     (hA : A * A.transpose = R)
@@ -441,15 +514,16 @@ theorem thm4_ar1_eigenvalue (N : ℕ) (ρ : ℝ) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 
     (hμ : Module.End.HasEigenvalue (Matrix.toLin' (ar1 N ρ)) μ) : μ ≤ (1 + ρ) / (1 - ρ) :=
   thm4_ar1_eigenvalue_proof N ρ hρ0 hρ1 μ hμ
 
-/-- Theorem 4, AR(1) case: `√λ_max(R) ≤ √((1 + ρ)/(1 - ρ))`. -/
+/-- Theorem 4, AR(1) case: for positive dimension `N`, `0 ≤ ρ < 1`, and symmetric `R = ar1 N ρ`,
+`√λ_max(R) ≤ √((1 + ρ)/(1 - ρ))`. -/
 theorem thm4_ar1 (N : ℕ) [NeZero N] (ρ : ℝ) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1)
     (hR : (ar1 N ρ).IsHermitian) :
     Real.sqrt (lambdaMax hR) ≤ Real.sqrt ((1 + ρ) / (1 - ρ)) :=
   thm4_ar1_proof N ρ hρ0 hρ1 hR
 
-/-- The numbers of Theorem 4 and Section 5.3: `t = 5` gives `e^{-12.5} ≈ 3.73 × 10⁻⁶`;
-`ρ = 0.25` gives `(1+ρ)/(1-ρ) = 5/3` and `√(5/3) ≈ 1.291`; the reference lines
-`√114 + 5 ≈ 15.68` and `√114 + 5√(5/3) ≈ 17.13`. -/
+/-- Numbers for Theorem 4. The value `e^{-12.5}` after Theorem 4 is the right side of (15) for
+independent noise and `t = 5`. Appendix C uses `√114 + 5` and `√114 + 5√(5/3)` for `N = 114` bins, where
+`5/3` is the bound `(1 + ρ)/(1 - ρ)` for `ρ = 0.25`. -/
 theorem thm4_numbers :
     -(5 : ℝ) ^ 2 / (2 * 1) = -12.5 ∧
       (3.725e-6 : ℝ) ≤ Real.exp (-12.5) ∧ Real.exp (-12.5) < 3.735e-6 ∧
@@ -459,5 +533,21 @@ theorem thm4_numbers :
       (17.125 : ℝ) ≤ Real.sqrt 114 + 5 * Real.sqrt (5 / 3) ∧
         Real.sqrt 114 + 5 * Real.sqrt (5 / 3) < 17.135 :=
   thm4_numbers_proof
+
+/-! ## Appendix F -/
+
+/-- Appendix F, the certificate for WASP-39b. Take any brightness values `I`, depths `Dobs` and error
+bars `σ` that round to the numbers printed in the paper (`87` spectra in five bins), and any shift `δ`
+of at most `150` ppm of the depths measured with the detector NRS2 (the last three bins). Then no
+mixture, with any hidden area between `0` and `1`, stays within five error bars in all five bins.
+The proof is `thm1_farkas` with the printed weights. Lean checks the printed numbers, including their
+rounding. It does not check how they were obtained from the JWST data and the stellar models. -/
+theorem appendixF_wasp39b_certificate (I : Fin 5 → Fin 87 → ℝ) (Dobs σ : Fin 5 → ℝ) (δ : ℝ)
+    (hI : ∀ i q, |I i q - wasp39bBrightness i q| ≤ 1 / 20000)
+    (hD : ∀ i, |Dobs i - wasp39bDepth i| ≤ 1 / (2 * 10 ^ 6))
+    (hσ : ∀ i, |σ i - wasp39bError i| ≤ 1 / (2 * 10 ^ 6)) (hδ : |δ| ≤ 150 / 10 ^ 6) :
+    ¬ ∃ μocc μunocc : Fin 87 → ℝ, IsContainment 0 1 μocc μunocc ∧
+        ∀ i, |Dobs i - (![0, 0, δ, δ, δ] : Fin 5 → ℝ) i - depthModel I μocc μunocc i| ≤ 5 * σ i :=
+  appendixF_wasp39b_certificate_proof I Dobs σ δ hI hD hσ hδ
 
 end JwstCone

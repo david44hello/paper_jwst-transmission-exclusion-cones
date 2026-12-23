@@ -23,8 +23,10 @@ namespace JwstCone
 noncomputable section
 
 /-! Rational enclosures for the exponential and the entire exponential integral.
-The adjacent Taylor polynomials alternate on the whole nonnegative ray:
-differentiation takes the error of a truncation to minus the preceding error. -/
+For `expPoly`, the adjacent Taylor polynomials alternate on the whole nonnegative ray because
+differentiation takes the exponential truncation error to minus the preceding exponential error;
+for `einPoly` on `x > 0`, differentiation gives `(1 - expPoly n x) / x`, relating the `Ein`
+truncation error to the same-degree exponential error divided by `x`. -/
 
 @[expose] def expPoly : ℕ → ℝ → ℝ
   | 0 => fun _ => 1
