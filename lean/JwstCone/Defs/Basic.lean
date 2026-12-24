@@ -38,8 +38,7 @@ The named objects that the statements use.
 * `eqMatHi`, `eqMatLo`: the equilibrated matrices of display (14).
 * `ar1 N ρ`: the Toeplitz matrix formula `R_{ij} = ρ^{|i-j|}` for arbitrary real `ρ` (an AR(1)
   correlation matrix on `|ρ| ≤ 1`; the eigenvalue theorems impose `0 ≤ ρ < 1`); `lambdaMax`: its
-  largest eigenvalue (for any real symmetric matrix); `BorellTIS N`: the Borell–TIS inequality for
-  a standard Gaussian vector in `ℝ^N`, used as a named hypothesis.
+  largest eigenvalue (for any real symmetric matrix).
 -/
 
 @[expose] public section
@@ -127,8 +126,8 @@ def SlackDualFeasible (I : Fin N → Fin Q → ℝ) (Dobs σ : Fin N → ℝ) (t
 def slackDualObjective (D0min D0max yhi ylo w : ℝ) : ℝ := w - yhi * D0max + ylo * D0min
 
 /-- The linear-programming duality theorem, for `min c·x` subject to `A x ≤ b`, `x ≥ 0`: a feasible
-program whose objective is bounded below attains its minimum, which equals the maximum `-(b·y)` of its
-dual over `y ≥ 0` with `Aᵀ y + c ≥ 0`. -/
+program whose objective is bounded below attains its minimum, and this minimum equals `-(b·y)` for
+some `y ≥ 0` with `Aᵀ y + c ≥ 0` (a feasible point of the dual). -/
 def LPStrongDuality : Prop :=
   ∀ (m n : ℕ) (A : Matrix (Fin m) (Fin n) ℝ) (b : Fin m → ℝ) (c : Fin n → ℝ),
     (∃ x : Fin n → ℝ, 0 ≤ x ∧ A *ᵥ x ≤ b) →
@@ -168,14 +167,5 @@ def ar1 (N : ℕ) (ρ : ℝ) : Matrix (Fin N) (Fin N) ℝ :=
 noncomputable def lambdaMax {N : ℕ} [NeZero N] {R : Matrix (Fin N) (Fin N) ℝ}
     (hR : R.IsHermitian) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty hR.eigenvalues
-
-/-- The Borell–TIS (Gaussian concentration) inequality for a standard Gaussian vector `z` in `ℝ^N`:
-every `L`-Lipschitz `f` with `L > 0` satisfies `P(f(z) ≥ E f(z) + t) ≤ exp(-t²/(2L²))` for `t ≥ 0`. -/
-def BorellTIS (N : ℕ) : Prop :=
-  ∀ (f : EuclideanSpace ℝ (Fin N) → ℝ) (L : NNReal), 0 < L → LipschitzWith L f →
-    ∀ t : ℝ, 0 ≤ t →
-      (stdGaussian (EuclideanSpace ℝ (Fin N))).real
-          {z | (∫ x, f x ∂stdGaussian (EuclideanSpace ℝ (Fin N))) + t ≤ f z} ≤
-        Real.exp (-t ^ 2 / (2 * (L : ℝ) ^ 2))
 
 end JwstCone

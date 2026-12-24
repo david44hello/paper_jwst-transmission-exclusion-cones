@@ -38,8 +38,7 @@ The named objects that the statements use.
 * `eqMatHi`, `eqMatLo`: the equilibrated matrices of display (14).
 * `ar1 N ρ`: the Toeplitz matrix formula `R_{ij} = ρ^{|i-j|}` for arbitrary real `ρ` (an AR(1)
   correlation matrix on `|ρ| ≤ 1`; the eigenvalue theorems impose `0 ≤ ρ < 1`); `lambdaMax`: its
-  largest eigenvalue (for any real symmetric matrix); `BorellTIS N`: the Borell–TIS inequality for
-  a standard Gaussian vector in `ℝ^N`, used as a named hypothesis.
+  largest eigenvalue (for any real symmetric matrix).
 -/
 
 @[expose] public section
@@ -127,8 +126,8 @@ def SlackDualFeasible (I : Fin N → Fin Q → ℝ) (Dobs σ : Fin N → ℝ) (t
 def slackDualObjective (D0min D0max yhi ylo w : ℝ) : ℝ := w - yhi * D0max + ylo * D0min
 
 /-- The linear-programming duality theorem, for `min c·x` subject to `A x ≤ b`, `x ≥ 0`: a feasible
-program whose objective is bounded below attains its minimum, which equals the maximum `-(b·y)` of its
-dual over `y ≥ 0` with `Aᵀ y + c ≥ 0`. -/
+program whose objective is bounded below attains its minimum, and this minimum equals `-(b·y)` for
+some `y ≥ 0` with `Aᵀ y + c ≥ 0` (a feasible point of the dual). -/
 def LPStrongDuality : Prop :=
   ∀ (m n : ℕ) (A : Matrix (Fin m) (Fin n) ℝ) (b : Fin m → ℝ) (c : Fin n → ℝ),
     (∃ x : Fin n → ℝ, 0 ≤ x ∧ A *ᵥ x ≤ b) →
@@ -168,15 +167,6 @@ def ar1 (N : ℕ) (ρ : ℝ) : Matrix (Fin N) (Fin N) ℝ :=
 noncomputable def lambdaMax {N : ℕ} [NeZero N] {R : Matrix (Fin N) (Fin N) ℝ}
     (hR : R.IsHermitian) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty hR.eigenvalues
-
-/-- The Borell–TIS (Gaussian concentration) inequality for a standard Gaussian vector `z` in `ℝ^N`:
-every `L`-Lipschitz `f` with `L > 0` satisfies `P(f(z) ≥ E f(z) + t) ≤ exp(-t²/(2L²))` for `t ≥ 0`. -/
-def BorellTIS (N : ℕ) : Prop :=
-  ∀ (f : EuclideanSpace ℝ (Fin N) → ℝ) (L : NNReal), 0 < L → LipschitzWith L f →
-    ∀ t : ℝ, 0 ≤ t →
-      (stdGaussian (EuclideanSpace ℝ (Fin N))).real
-          {z | (∫ x, f x ∂stdGaussian (EuclideanSpace ℝ (Fin N))) + t ≤ f z} ≤
-        Real.exp (-t ^ 2 / (2 * (L : ℝ) ^ 2))
 
 /-!
 # The numbers printed in Appendix F for WASP-39b
@@ -301,14 +291,16 @@ noncomputable def wasp39bError : Fin 5 → ℝ :=
 # The 50 compared statements of *Starspots Alone Cannot Explain the JWST Spectrum of WASP-39b* (third edition)
 
 This file imports only Mathlib. It repeats the definitions of `lean/JwstCone/Defs/` and leaves the proofs
-open. `lake comparator` checks that the library in `lean/` proves exactly these statements. Of these, 49 need no
-result from outside. One, `thm4_concentration` for display (15), takes the Gaussian concentration
-inequality `BorellTIS` as a hypothesis. No axioms are added.
+open. `lake comparator` checks that the library in `lean/` proves exactly these statements. No statement takes a
+result from outside as a hypothesis, and no axioms are added. The proof of display (15) in Theorem 4 uses
+Gaussian concentration, which the library proves with files from PaperLib and Tau Ceti
+(`JwstCone/External/`).
 
 The certificate of Appendix F is proved for the numbers printed in the paper, including their rounding.
 Lean does not check how these numbers were obtained from the JWST data and the stellar models. The
 following is also outside Lean: the bound of `6.1` error bars without shifts, the conditions on the
-share of cool material, the second transit, WASP-107b, and all fits and simulations.
+share of cool material, the second transit, WASP-107b, the remark in Appendix F on a common shift of all five
+depths, and all fits and simulations.
 -/
 
 open Filter
@@ -324,8 +316,9 @@ theorem eq1_containment_iff (D0min D0max : ℝ) (μocc μout : Fin Q → ℝ) :
       IsContainment D0min D0max μocc (μout - μocc) := by
   sorry
 
-/-- The one-bin example after display (1): intensities `I = (1, 4)` and a 10% chord over the bright
-component give depth `0.4/(0.9 + 0.4) = 4/13`; per-column normalization (`I = (1, 1)`) gives `0.10`. -/
+/-- The one-bin example after display (1), with one dim and one bright type, `I = (1, 4)`. The planet hides
+`10%` of the disk, all of it bright, and the remaining `90%` is all dim. The depth is `0.4/(0.9 + 0.4) = 4/13`.
+If both intensities are first normalized to one, `I = (1, 1)`, the same configuration gives `0.10`. -/
 theorem eq1_brightness_example :
     depthModel (![![1, 4]] : Fin 1 → Fin 2 → ℝ) ![0, 1 / 10] ![9 / 10, 0] 0 = 4 / 13 ∧
       depthModel (![![1, 1]] : Fin 1 → Fin 2 → ℝ) ![0, 1 / 10] ![9 / 10, 0] 0 = 1 / 10 := by
@@ -430,20 +423,22 @@ theorem thm1_farkas_of_pos (I : Fin N → Fin Q → ℝ) (Dobs σ : Fin N → �
 /-! ## Theorem 2 -/
 
 /-- Theorem 2A: for `h > 0` and positive weighted sums `(K c)_i > 0`, the rescaling (5) leaves
-display (4) invariant and preserves nonnegativity, coefficient ratios, and zero coefficients. -/
+display (4) invariant and preserves nonnegativity, zero coefficients, and coefficient ratios with a
+nonzero denominator. -/
 theorem thm2A_gauge (h r0 Δr : ℝ) (hh : 0 < h) (K : Fin N → Fin Q → ℝ) (c : Fin Q → ℝ)
     (hpos : ∀ i, 0 < ∑ j, K i j * c j) :
     (∀ i, logOpacityRadius h (r0 + Δr) K (Real.exp (-Δr / h) • c) i =
         logOpacityRadius h r0 K c i) ∧
       (∀ j, 0 ≤ c j → 0 ≤ (Real.exp (-Δr / h) • c) j) ∧
-      (∀ j j', (Real.exp (-Δr / h) • c) j / (Real.exp (-Δr / h) • c) j' = c j / c j') ∧
+      (∀ j j', c j' ≠ 0 →
+        (Real.exp (-Δr / h) • c) j / (Real.exp (-Δr / h) • c) j' = c j / c j') ∧
       ∀ j, (Real.exp (-Δr / h) • c) j = 0 ↔ c j = 0 := by
   sorry
 
-/-- Theorem 2B: for `h > 0`, display (4) without the excluded columns holds with bounded channel
-offsets `|Δr_m| ≤ δ_m` (`Δr_0 = 0`) if and only if the linear system (6) has a solution with
-multipliers `α_m ∈ [e^{-δ_m/h}, e^{δ_m/h}]` (`α_0 = 1`) and nonnegative coefficients. Channel `0` is
-the reference; `allowed` marks the columns kept. -/
+/-- Theorem 2B: for `h > 0`, display (4) holds with coefficients `c ≥ 0`, zero in the excluded columns,
+with all `(K c)_i > 0` and with bounded channel offsets `|Δr_m| ≤ δ_m` (`Δr_0 = 0`) if and only if the
+linear system (6) has a solution `c ≥ 0`, zero in the excluded columns, with multipliers
+`α_m ∈ [e^{-δ_m/h}, e^{δ_m/h}]` (`α_0 = 1`). Channel `0` is the reference; `allowed` marks the columns kept. -/
 theorem thm2B_lifting {M : ℕ} (K : Fin N → Fin Q → ℝ) (allowed : Fin Q → Prop)
     (ch : Fin N → Fin (M + 1)) (robs : Fin N → ℝ) (δ : Fin (M + 1) → ℝ) (h rbar : ℝ) (hh : 0 < h) :
     (∃ Δr : Fin (M + 1) → ℝ, Δr 0 = 0 ∧ (∀ m, |Δr m| ≤ δ m) ∧
@@ -469,8 +464,8 @@ theorem eq7_ein_identity (τ : ℝ) (hτ : 0 < τ) :
     ein τ = Real.log τ + Real.eulerMascheroniConstant + expIntE1 τ := by
   sorry
 
-/-- Display (7): for an isothermal annulus, with chord optical depth `τ₀ e^{-(z-R)/H}` above the deck
-at `R`, `∫_R^∞ (1 - e^{-τ(z)}) dz = H Ein(τ₀)`. -/
+/-- Display (7): for `H > 0`, `τ₀ > 0` and an isothermal annulus, with chord optical depth
+`τ(z) = τ₀ e^{-(z-R)/H}` above the deck at `R`, `∫_R^∞ (1 - e^{-τ(z)}) dz = H Ein(τ₀)`. -/
 theorem eq7_isothermal (H τ0 R : ℝ) (hH : 0 < H) (hτ0 : 0 < τ0) :
     IntegrableOn (fun z => 1 - Real.exp (-(τ0 * Real.exp (-(z - R) / H)))) (Set.Ioi R) ∧
       ∫ z in Set.Ioi R, (1 - Real.exp (-(τ0 * Real.exp (-(z - R) / H)))) = H * ein τ0 := by
@@ -631,7 +626,7 @@ theorem thm3B2_rms {M : ℕ} (w τ : Fin M → ℝ) (hw : ∀ ℓ, 0 ≤ w ℓ) 
   sorry
 
 /-- Theorem 3B(2), continuous limit `M = ∞`, with the expectations finite: for a probability measure
-and `τ > 0` with `E τ` and `E |ln τ|` finite, `Ein(exp E[ln τ]) ≤ E[Ein τ] ≤ Ein(E τ)` and
+and a positive measurable `τ` with `E τ` and `E |ln τ|` finite, `Ein(exp E[ln τ]) ≤ E[Ein τ] ≤ Ein(E τ)` and
 `exp(E[Ein τ]) ≤ E[Φ(τ)] ≤ 1 + e^{γ} E τ`. -/
 theorem thm3B2_measure {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
     (τ : Ω → ℝ) (hτm : Measurable τ) (hτ : ∀ ω, 0 < τ ω) (hint : Integrable τ P)
@@ -734,8 +729,8 @@ theorem thm3C_equilibration_bounds (K : Fin N → Fin Q → ℝ) (hK : ∀ i j, 
 
 /-- Theorem 3C, display (14): when every column of `K ≥ 0` has a positive entry, the printed column
 shifts `s_j = max_{i : K_{ij} > 0} (ln K_{ij} - e⁺_i)` and row levels
-`r^lo_i = max(e⁻_i, max_{j : K_{ij} > 0} (ln K_{ij} - s_j))` exist and meet the conditions of
-`thm3C_equilibration_bounds`. -/
+`r^lo_i = max({e⁻_i} ∪ {ln K_{ij} - s_j : K_{ij} > 0})` exist (`r^lo_i = e⁻_i` for a zero row) and meet the conditions of
+`thm3C_equilibration_bounds` on `s` and `r^lo`. -/
 theorem thm3C_printed_shifts (K : Fin N → Fin Q → ℝ) (eplus eminus : Fin N → ℝ)
     (hcol : ∀ j, ∃ i, 0 < K i j) :
     ∃ s : Fin Q → ℝ, (∀ i j, 0 < K i j → Real.log (K i j) - eplus i ≤ s j) ∧
@@ -756,8 +751,8 @@ theorem thm3C_slab_farkas (K : Fin N → Fin Q → ℝ) (eplus eminus : Fin N �
   sorry
 
 /-- Theorem 3C(4), from the cloud radii to the exclusion: for arbitrary nonnegative opacity templates
-`S ≥ 0`, positive knee root `τ*`, `h > 0`, positive lower factor `0 < cl ≤ e^{-(τ* - Ein(τ*))}`, and a real
-dual witness `(u, v ≥ 0)` on the shared matrix `K` (one deck column `1` plus `e^γ`-scaled
+`S ≥ 0`, positive knee root `τ*`, `h > 0`, positive lower factor `0 < cl ≤ e^{-(τ* - Ein(τ*))}`, upper
+ends `D⁺_i > 0`, and a real dual witness `(u, v ≥ 0)` on the shared matrix `K` (one deck column `1` plus `e^γ`-scaled
 opacity columns) with column domination and strict gap, no cloud deck radius `rcloud`, shared
 nonnegative weights `w ≥ 0`, and nonnegative radii `r ≥ 0` satisfy both `r_i = rcloud + h Ein((S w)_i)`
 and `r_i² ∈ [max(D⁻_i, 0), D⁺_i]` across all bins. Derived end-to-end via `instrument_slab` at
@@ -766,7 +761,8 @@ coefficient vector `c = Fin.cases κ (κ • w)`. -/
 theorem thm3C_cloud_exclusion (τs h rbar cl : ℝ) (hτs : IsKneeRoot τs) (hh : 0 < h)
     (hcl : 0 < cl) (hcl_le : cl ≤ Real.exp (-(τs - ein τs)))
     (S : Fin N → Fin Q → ℝ) (hS : ∀ i j, 0 ≤ S i j)
-    (Dminus Dplus : Fin N → ℝ) (u v : Fin N → ℝ) (hu : ∀ i, 0 ≤ u i) (hv : ∀ i, 0 ≤ v i)
+    (Dminus Dplus : Fin N → ℝ) (hDp : ∀ i, 0 < Dplus i)
+    (u v : Fin N → ℝ) (hu : ∀ i, 0 ≤ u i) (hv : ∀ i, 0 ≤ v i)
     (hcol : ∀ j : Fin (Q + 1),
       ∑ i, (Fin.cases (1 : ℝ) (fun k => Real.exp Real.eulerMascheroniConstant * S i k) j) * v i ≤
         cl * ∑ i, (Fin.cases (1 : ℝ) (fun k => Real.exp Real.eulerMascheroniConstant * S i k) j) * u i)
@@ -786,18 +782,18 @@ theorem thm4_cone_shift {E : Type*} [NormedAddCommGroup E] [InnerProductSpace �
     Metric.infDist (μ0 + ε) (K : Set E) ≤ Metric.infDist ε (K : Set E) := by
   sorry
 
-/-- Theorem 4: for any `A` with `A Aᵀ = R` (such as `R^{1/2}`), `z ↦ dist(A z, 𝒦)` is
-`√λ_max(R)`-Lipschitz. -/
+/-- Theorem 4: for any `A` with `A Aᵀ = R` (such as `R^{1/2}`) and a nonempty set `𝒦`,
+`z ↦ dist(A z, 𝒦)` is `√λ_max(R)`-Lipschitz. -/
 theorem thm4_lipschitz {N : ℕ} [NeZero N] (R A : Matrix (Fin N) (Fin N) ℝ) (hR : R.IsHermitian)
-    (hA : A * A.transpose = R) (K : Set (EuclideanSpace ℝ (Fin N))) :
+    (hA : A * A.transpose = R) (K : Set (EuclideanSpace ℝ (Fin N))) (hK : K.Nonempty) :
     LipschitzWith (Real.toNNReal (Real.sqrt (lambdaMax hR)))
       (fun z : EuclideanSpace ℝ (Fin N) => Metric.infDist (Matrix.toEuclideanLin A z) K) := by
   sorry
 
-/-- Theorem 4, display (15), given the Borell–TIS inequality: for `ε = A z` with `A Aᵀ = R`,
+/-- Theorem 4, display (15): for `N ≥ 1` and `ε = A z` with `A Aᵀ = R`,
 `R` positive definite, `z` standard Gaussian, and `μ₀` in the convex cone `𝒦`,
 `P(dist(μ₀ + ε, 𝒦) ≥ E[dist(ε, 𝒦)] + t) ≤ exp(-t²/(2 λ_max(R)))` for every `t ≥ 0`. -/
-theorem thm4_concentration {N : ℕ} [NeZero N] (hBTIS : BorellTIS N)
+theorem thm4_concentration {N : ℕ} [NeZero N]
     (R A : Matrix (Fin N) (Fin N) ℝ) (hR : R.IsHermitian) (hRpd : R.PosDef)
     (hA : A * A.transpose = R)
     (K : ConvexCone ℝ (EuclideanSpace ℝ (Fin N))) (μ0 : EuclideanSpace ℝ (Fin N)) (hμ0 : μ0 ∈ K)

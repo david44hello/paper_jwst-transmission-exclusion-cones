@@ -4,6 +4,7 @@ import Mathlib.Probability.Distributions.Gaussian.Fernique
 import Mathlib.Analysis.Matrix.Order
 import Mathlib.Analysis.Matrix.PosDef
 public import JwstCone.Defs.Basic
+import JwstCone.Proofs.GaussianConcentration
 import Mathlib.Topology.Order.Compact
 import Mathlib.Tactic.NormNum
 import Mathlib.Analysis.Calculus.DSlope
@@ -70,7 +71,7 @@ theorem thm4_lipschitz_proof {N : ℕ} [NeZero N] (R A : Matrix (Fin N) (Fin N) 
     exact (A.l2_opNorm_mulVec (x-y)).trans (mul_le_mul_of_nonneg_right hop (norm_nonneg _))
   simpa only [one_mul, Function.comp_def] using (Metric.lipschitz_infDist_pt K).comp hlin
 
-theorem thm4_concentration_proof {N : ℕ} [NeZero N] (hBTIS : BorellTIS N)
+theorem thm4_concentration_proof {N : ℕ} [NeZero N]
     (R A : Matrix (Fin N) (Fin N) ℝ) (hR : R.IsHermitian) (hRpd : R.PosDef)
     (hA : A * A.transpose = R)
     (K : ConvexCone ℝ (EuclideanSpace ℝ (Fin N))) (μ0 : EuclideanSpace ℝ (Fin N)) (hμ0 : μ0 ∈ K)
@@ -82,10 +83,7 @@ theorem thm4_concentration_proof {N : ℕ} [NeZero N] (hBTIS : BorellTIS N)
       Real.exp (-t ^ 2 / (2 * lambdaMax hR)) := by
   have hmax : 0 < lambdaMax hR :=
     (hRpd.eigenvalues_pos 0).trans_le (Finset.le_sup' hR.eigenvalues (Finset.mem_univ 0))
-  let L := Real.toNNReal (√(lambdaMax hR))
-  have hL : 0 < L := Real.toNNReal_pos.mpr (Real.sqrt_pos_of_pos hmax)
-  have hb := hBTIS _ L hL (thm4_lipschitz_proof R A hR hA (K : Set _)) t ht
-  unfold L at hb
+  have hb := gaussian_concentration (thm4_lipschitz_proof R A hR hA (K : Set _)) ht
   rw [Real.coe_toNNReal _ (sqrt_nonneg _), Real.sq_sqrt hmax.le] at hb
   refine le_trans (measureReal_mono ?_) hb
   intro z hz

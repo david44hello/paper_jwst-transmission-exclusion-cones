@@ -1,1 +1,15 @@
 Copyright (C) Dave Goel 2026--now.
+
+The 45 Lean files in lean/JwstCone/External/ are taken from two public libraries, both licensed under the Apache
+License, Version 2.0 (LICENSE):
+
+- lean/JwstCone/External/PaperLib/ (2 files): from PaperLib, by The Formal Papers Authors (Google DeepMind),
+  https://github.com/google-deepmind/formal-papers, commit bad099820035dac0f20e8ee86ef297a3174c1c3e.
+- lean/JwstCone/External/TauCeti/ (43 files): from Tau Ceti, Copyright (c) 2026 The Tau Ceti contributors,
+  https://github.com/TauCetiProject/TauCeti, commit 8da081f38942c3b2b4930ac863f772106d6ef9d8. Each file
+  names its authors at the top. Three of them name Axel Delaval, Zhiyuan Zhang and Leheng Chen. A comment in
+  MeasureTheory/Function/Lp/Iterated.lean credits a work of Harald Husum.
+
+The files keep their original names and folders. They were changed: declarations that are not needed here and the
+comments about them were left out, the imports were changed, and some proofs were adapted from Lean 4.37.0 to
+Lean 4.35.0.

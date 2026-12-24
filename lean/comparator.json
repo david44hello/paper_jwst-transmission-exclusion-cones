@@ -1,6 +1,6 @@
 {
-  "challenge_module": "Challenge",
-  "solution_module": "JwstCone",
+  "challenge_module": "RegistryChallenge",
+  "solution_module": "RegistrySolution",
   "definition_names": [],
   "theorem_names": [
     "JwstCone.eq1_containment_iff",

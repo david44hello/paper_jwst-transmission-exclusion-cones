@@ -13,16 +13,22 @@ Starspots can imitate the signature of an atmosphere in the transmission spectru
 
 ## Lean 4 Verification
 
-Lean 4 source: https://github.com/david44hello/paper_jwst-transmission-exclusion-cones/tree/v4/lean (checked with lake comparator using nanoda 0.4.32). 49 of 50 checked statements are proved unconditionally (Theorems 1, 2A, 2B, 3A, 3B, 3C, Theorem 4 without display (15), and the certificate of Appendix F for the numbers printed there), and 1 (display (15) of Theorem 4) is proved from the Borell–TIS inequality passed as a theorem input (not formalized in Lean, and not a custom Lean axiom). How the printed numbers follow from the JWST data and the stellar models, and all other computations with these data (fits, simulations and the other certificates), are not formalized in Lean. The newer Lean files at the tag `v3.05` prove all 50 statements, display (15) included, with no result of the literature assumed. They are registered at Palomar: https://palomar-registry.org/entry?id=PALOMAR-2026-12-24-000084&version=1
+Lean 4 source: https://github.com/david44hello/paper_jwst-transmission-exclusion-cones/tree/main/lean (the main theorems are checked with lake comparator using nanoda). All 50 checked statements are proved with no result of the literature assumed: the content of Theorems 1, 2A, 2B, 3A, 3B, 3C and 4, display (15) of Theorem 4 included, and the certificate of Appendix F for the numbers printed there. How the printed numbers follow from the JWST data and the stellar models, and all other computations with these data (fits, simulations and the other certificates), are not formalized in Lean. The texts in the folder lean/ name the third version of the paper; the statements are the same in version 4.
+
+Theorem numbers as in version 4 of the paper.
+
+Palomar entry: https://palomar-registry.org/entry?id=PALOMAR-2026-12-24-000084&version=1
+
+Blog and proof news: https://mathpreprints.org/u/davegoel/lean/repo/paper_jwst-transmission-exclusion-cones/
 
 ## Contents
 
 - `paper/jwst_transmission_exclusion_cones_v4.pdf`: the paper (v4, 29 pages).
 - `paper/jwst_transmission_exclusion_cones_v4.tex`: its LaTeX source.
 - `paper/fig1_tolerances.pdf, paper/fig2_wasp39b.pdf, paper/fig3_knee.pdf`: the figures.
-- `lean/` and `comparator/`: the Lean 4 formalization.
+- `lean/`: the Lean 4 formalization.
 - `lean/README.md` and `lean/CLAIM_MAP.tsv`: what is proved, and where it stands in the paper.
-- `comparator/README.md`: the `lake comparator` challenge.
+- `lean/RegistryChallenge.lean`: the statements for `lake comparator`.
 - To check the Lean files, run `sha256sum -c lean/FROZEN_STATEMENTS_SHA256SUMS`, then `(cd lean && bash scripts/check.sh)`.
 - `SHA256SUMS`: checksums of the files.
 
@@ -31,7 +37,7 @@ Earlier versions remain available at their tags.
 ## License
 
 - The paper (`paper/`): Copyright (C) Dave Goel 2026–now. All rights reserved.
-- The Lean 4 files and the documentation of this repository: Copyright (C) Dave Goel 2026–now. Apache License, Version 2.0.
+- The Lean 4 files and the documentation of this repository: Copyright (C) Dave Goel 2026–now, and for the files of other public libraries in `lean/` their authors (see `NOTICE`). Apache License, Version 2.0.
 
 <!-- TIMESTAMP_PROOFS_START -->
 ## Cryptographic Timestamp Proofs

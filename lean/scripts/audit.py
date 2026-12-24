@@ -17,6 +17,10 @@ FORBIDDEN = re.compile(
     r"\b(?:sorry|admit|sorryAx|axiom|native_decide|unsafe|extern|implemented_by|csimp|"
     r"debug\.skipKernelTC|Lean\.ofReduceBool|Lean\.trustCompiler)\b|\bdecide\s+\+native\b"
 )
+FORBIDDEN_CHALLENGE = re.compile(
+    r"\b(?:admit|sorryAx|axiom|native_decide|unsafe|extern|implemented_by|csimp|"
+    r"debug\.skipKernelTC|Lean\.ofReduceBool|Lean\.trustCompiler)\b|\bdecide\s+\+native\b"
+)
 IDENT = r"[^\W\d][\w']*"
 NAME = re.compile(rf"{IDENT}(?:\.{IDENT})*")
 REPORT = re.compile(
@@ -39,8 +43,9 @@ def scan_sources():
                 continue
             path = Path(folder) / filename
             rel = path.relative_to(ROOT).as_posix()
+            pattern = FORBIDDEN_CHALLENGE if rel == "RegistryChallenge.lean" else FORBIDDEN
             source = path.read_text(encoding="utf-8")
-            for match in FORBIDDEN.finditer(source):
+            for match in pattern.finditer(source):
                 line = source.count("\n", 0, match.start()) + 1
                 violations.append(f"{rel}:{line}: {match.group()}")
     if violations:
@@ -81,6 +86,8 @@ def library_modules():
     if not sources or not (ROOT / "JwstCone.lean").is_file():
         raise ValueError("Missing JwstCone library sources")
     modules = ["JwstCone"]
+    if (ROOT / "RegistrySolution.lean").is_file():
+        modules.append("RegistrySolution")
     base = ROOT / "JwstCone"
     for path in sorted(base.rglob("*.lean")):
         module = ".".join(path.relative_to(ROOT).with_suffix("").parts)

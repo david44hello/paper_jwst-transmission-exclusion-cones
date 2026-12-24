@@ -27,9 +27,9 @@ noncomputable section
 
 local notation "γ" => Real.eulerMascheroniConstant
 
-/-- The normalized observed radius lies in the two-sided slab after a
-channel-specific shift. The optical depth and the cloud term use the
-same scale factor. -/
+/-- If `a > 0`, `e^a = 1 + e^γ a`, `x ≥ 0`, `h > 0` and `r + d = cloud + h Ein(x)`, then the
+normalized radius `exp(d/h) · exp((r - ref)/h)` lies in the two-sided slab. The optical
+depth `κ x` and the cloud term `κ = exp((cloud - ref)/h)` use the same scale factor. -/
 lemma instrument_slab {a x r d cloud ref h : ℝ} (ha : 0 < a)
     (he : exp a = 1 + exp γ * a) (hx : 0 ≤ x) (hh : 0 < h)
     (hmodel : r + d = cloud + h * ein x) :
@@ -56,7 +56,7 @@ lemma instrument_slab {a x r d cloud ref h : ℝ} (ha : 0 < a)
     unfold τ
     ring
 
-/-- The endpoints of the one-sided slab are attained. -/
+/-- `Φ(0) = 1`, and `Φ(a) = e^{-(a - Ein(a))} (1 + e^γ a)` if `e^a = 1 + e^γ a`. -/
 lemma slab_contacts {a : ℝ} (he : exp a = 1 + exp γ * a) :
     phi 0 = 1 ∧ phi a = exp (-(a - ein a)) * (1 + exp γ * a) := by
   constructor
