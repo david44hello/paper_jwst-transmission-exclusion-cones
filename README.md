@@ -13,7 +13,7 @@ Starspots can imitate the signature of an atmosphere in the transmission spectru
 
 ## Lean 4 Verification
 
-Lean 4 source: https://github.com/david44hello/paper_jwst-transmission-exclusion-cones/tree/v4/lean (checked with lake comparator using nanoda 0.4.32). 49 of 50 checked statements are proved unconditionally (Theorems 1, 2A, 2B, 3A, 3B, 3C, Theorem 4 without display (15), and the certificate of Appendix F for the numbers printed there), and 1 (display (15) of Theorem 4) is proved from the Borell–TIS inequality passed as a theorem input (not formalized in Lean, and not a custom Lean axiom). How the printed numbers follow from the JWST data and the stellar models, and all other computations with these data (fits, simulations and the other certificates), are not formalized in Lean.
+Lean 4 source: https://github.com/david44hello/paper_jwst-transmission-exclusion-cones/tree/v4/lean (checked with lake comparator using nanoda 0.4.32). 49 of 50 checked statements are proved unconditionally (Theorems 1, 2A, 2B, 3A, 3B, 3C, Theorem 4 without display (15), and the certificate of Appendix F for the numbers printed there), and 1 (display (15) of Theorem 4) is proved from the Borell–TIS inequality passed as a theorem input (not formalized in Lean, and not a custom Lean axiom). How the printed numbers follow from the JWST data and the stellar models, and all other computations with these data (fits, simulations and the other certificates), are not formalized in Lean. The newer Lean files at the tag `v3.05` prove all 50 statements, display (15) included, with no result of the literature assumed. They are registered at Palomar: https://palomar-registry.org/entry?id=PALOMAR-2026-12-24-000084&version=1
 
 ## Contents
 
