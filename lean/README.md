@@ -1,3 +1,18 @@
+<!-- LIVE-LINKS-START -->
+**Checked by three separate proof checkers: Lean 4, nanoda and con-ron. Statements compared with Comparator. Registered on Palomar: [PALOMAR-2026-12-24-000084](https://palomar-registry.org/entry?id=PALOMAR-2026-12-24-000084&version=1).**
+
+The formalized main theorems are proved, given cited theorems from the literature (cited inputs and scope exceptions listed below; zero custom Lean axioms).
+
+| Check | What it tells the reader | Result |
+|---|---|---|
+| Lean 4 | every step of the proofs is correct | passed |
+| nanoda and con-ron | two other proof checkers, written independently, agree with Lean | passed |
+| Comparator | the theorems that are proved are exactly the ones we state | passed |
+| Palomar | a public registry of Lean proofs, which ran these checks again | registered December 24, 2026 |
+
+Blog & proof news: https://mathpreprints.org/u/davegoel/lean/repo/paper_jwst-transmission-exclusion-cones/
+<!-- LIVE-LINKS-END -->
+
 # Starspots Alone Cannot Explain the JWST Spectrum of WASP-39b: Lean proofs
 
 The paper is *Starspots Alone Cannot Explain the JWST Spectrum of WASP-39b* (third edition, [doi:10.5281/zenodo.25326837](https://doi.org/10.5281/zenodo.25326837)), posted on the [main repository](https://github.com/david44hello/paper_jwst-transmission-exclusion-cones).
