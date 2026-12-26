@@ -1,12 +1,12 @@
 # Kernel axiom audit
 
-Lean reported dependencies for 50 distinct declarations in 50 mapped rows of CLAIM_MAP.tsv. Rows without a declaration: 8.
+Lean reported dependencies for 51 distinct declarations in 51 mapped rows of CLAIM_MAP.tsv. Rows without a declaration: 8.
 
 The permitted kernel axioms are `propext`, `Classical.choice` and `Quot.sound`. CLAIM_MAP.tsv describes the scope of each statement.
 
 | Lean declaration | CLAIM_MAP.tsv lines | Kernel axioms |
 | --- | --- | --- |
-| `JwstCone.appendixF_wasp39b_certificate` | 51 | `Classical.choice`, `Quot.sound`, `propext` |
+| `JwstCone.appendixF_wasp39b_certificate` | 52 | `Classical.choice`, `Quot.sound`, `propext` |
 | `JwstCone.eq1_brightness_example` | 3 | `Classical.choice`, `Quot.sound`, `propext` |
 | `JwstCone.eq1_containment_iff` | 2 | `Classical.choice`, `Quot.sound`, `propext` |
 | `JwstCone.eq7_ein_identity` | 15 | `Classical.choice`, `Quot.sound`, `propext` |
@@ -49,10 +49,11 @@ The permitted kernel axioms are `propext`, `Classical.choice` and `Quot.sound`. 
 | `JwstCone.thm3C_sign` | 36 | `Classical.choice`, `Quot.sound`, `propext` |
 | `JwstCone.thm3C_slab_farkas` | 42 | `Classical.choice`, `Quot.sound`, `propext` |
 | `JwstCone.thm3C_slab_necessary` | 38 | `Classical.choice`, `Quot.sound`, `propext` |
-| `JwstCone.thm4_ar1` | 49 | `Classical.choice`, `Quot.sound`, `propext` |
-| `JwstCone.thm4_ar1_eigenvalue` | 48 | `Classical.choice`, `Quot.sound`, `propext` |
+| `JwstCone.thm4_ar1` | 50 | `Classical.choice`, `Quot.sound`, `propext` |
+| `JwstCone.thm4_ar1_eigenvalue` | 49 | `Classical.choice`, `Quot.sound`, `propext` |
 | `JwstCone.thm4_concentration` | 46 | `Classical.choice`, `Quot.sound`, `propext` |
 | `JwstCone.thm4_cone_shift` | 44 | `Classical.choice`, `Quot.sound`, `propext` |
-| `JwstCone.thm4_iid_mean` | 47 | `Classical.choice`, `Quot.sound`, `propext` |
+| `JwstCone.thm4_from_covariance` | 47 | `Classical.choice`, `Quot.sound`, `propext` |
+| `JwstCone.thm4_iid_mean` | 48 | `Classical.choice`, `Quot.sound`, `propext` |
 | `JwstCone.thm4_lipschitz` | 45 | `Classical.choice`, `Quot.sound`, `propext` |
-| `JwstCone.thm4_numbers` | 50 | `Classical.choice`, `Quot.sound`, `propext` |
+| `JwstCone.thm4_numbers` | 51 | `Classical.choice`, `Quot.sound`, `propext` |

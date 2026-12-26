@@ -15,20 +15,20 @@ public import JwstCone.Proofs.Extensions
 public import JwstCone.Proofs.Wasp39b
 
 /-!
-# Statements of the theorems in *Starspots Alone Cannot Explain the JWST Spectrum of WASP-39b* (third edition)
+# Statements of the theorems in *Starspots Alone Cannot Explain Two JWST Spectra of WASP-39b* (fourth edition)
 
 This file states Theorems 1, 2A, 2B, 3A, 3B, 3C and 4 of the paper and the certificate for WASP-39b in
-Appendix F. `lake comparator` checks 50 statements: the 47 theorems of this file and the lemmas
+Appendix F. `lake comparator` checks 51 statements covering the 48 theorems of this file and the lemmas
 `instrument_slab`, `slab_contacts` and `rms_integral` of `Proofs/Consequences.lean`. No statement takes a
 result from outside as a hypothesis, and no axioms are added. The proof of display (15) in Theorem 4 uses
 Gaussian concentration, which the library proves with files from PaperLib and Tau Ceti
 (`JwstCone/External/`).
 
-The certificate of Appendix F is proved for the numbers printed in the paper, including their rounding.
+The certificate of Appendix F concerns the printed values for the averaged G395H spectrum, including rounding.
 Lean does not check how these numbers were obtained from the JWST data and the stellar models. The
 following is also outside Lean: the bound of `6.1` error bars without shifts, the conditions on the
 share of cool material, the second transit, WASP-107b, the remark in Appendix F on a common shift of all five
-depths, and all fits and simulations.
+depths, both Carter et al. spectra, all other certificates, fits and simulations.
 -/
 
 @[expose] public section
@@ -231,8 +231,8 @@ theorem thm3A_lambertW (τs : ℝ) (hτs : IsKneeRoot τs) :
   thm3A_lambertW_proof τs hτs
 
 /-- Displays (8)–(10), decimals: `τ* ≈ 1.061413995278498`, `Δ_knee ≈ 0.226485529999771`,
-`e^{-Δ_knee} ≈ 0.797330879607525` and the centered half-width `Δ_knee/2 ≈ 0.1132427650`, each rounded
-to the printed digits. -/
+`e^{-Δ_knee} ≈ 0.797330879607525` and the centered half-width `Δ_knee/2 ≈ 0.1132427650`, given as rounding
+intervals. The paper does not print the half-width. -/
 theorem thm3A_digits (τs : ℝ) (hτs : IsKneeRoot τs) :
     (1.0614139952784975 : ℝ) ≤ τs ∧ τs < 1.0614139952784985 ∧
       (0.2264855299997705 : ℝ) ≤ τs - ein τs ∧ τs - ein τs < 0.2264855299997715 ∧
@@ -241,7 +241,7 @@ theorem thm3A_digits (τs : ℝ) (hτs : IsKneeRoot τs) :
       (0.11324276495 : ℝ) ≤ (τs - ein τs) / 2 ∧ (τs - ein τs) / 2 < 0.11324276505 :=
   thm3A_digits_proof τs hτs
 
-/-- Theorem 3A(1): the outward-rounded lower factor `0.7973308796 < e^{-Δ_knee}`. -/
+/-- Appendix B gives the outward-rounded lower factor `0.7973308796 < e^{-Δ_knee}`. -/
 theorem thm3A_lower_factor (τs : ℝ) (hτs : IsKneeRoot τs) :
     (0.7973308796 : ℝ) < Real.exp (-(τs - ein τs)) :=
   thm3A_lower_factor_proof τs hτs
@@ -321,8 +321,8 @@ theorem thm3B2_lifted {M : ℕ} (w τ : Fin M → ℝ) (hw : ∀ ℓ, 0 ≤ w �
 
 /-- Theorem 3B(2), finite `M`: for normalized nonnegative weights `w`, positive `τ_ℓ`, and
 `R_bot, H, R_⋆ > 0`, with `R_ℓ = R_bot + H Ein(τ_ℓ)`:
-`R_arith ≤ R_RMS ≤ R_arith + Var_w(ΔR_ℓ)/(2 R_bot)` (the printed `O(Var_w(ΔR_ℓ)/R_bot)` with the
-constant `1/2`), the lower bound of (13) carries over to `D_eff = R_⋆^{-2} ∑ w_ℓ R_ℓ²`, and the upper
+`R_arith ≤ R_RMS ≤ R_arith + Var_w(ΔR_ℓ)/(2 R_bot)` as in the paper.
+The lower bound of (13) carries over to `D_eff = R_⋆^{-2} ∑ w_ℓ R_ℓ²`, and the upper
 bound of (13) holds for `R_RMS` up to the same variance correction. -/
 theorem thm3B2_rms {M : ℕ} (w τ : Fin M → ℝ) (hw : ∀ ℓ, 0 ≤ w ℓ) (hw1 : ∑ ℓ, w ℓ = 1)
     (hτ : ∀ ℓ, 0 < τ ℓ) (Rbot H Rstar : ℝ) (hRbot : 0 < Rbot) (hH : 0 < H) (hRstar : 0 < Rstar) :
@@ -507,6 +507,43 @@ theorem thm4_concentration {N : ℕ} [NeZero N]
             Metric.infDist (μ0 + Matrix.toEuclideanLin A z) (K : Set (EuclideanSpace ℝ (Fin N)))} ≤
       Real.exp (-t ^ 2 / (2 * lambdaMax hR)) :=
   thm4_concentration_proof R A hR hRpd hA K μ0 hμ0 t ht
+
+open scoped MatrixOrder Matrix.Norms.L2Operator in
+/-- Theorem 4 and Appendix E. For positive definite covariance in positive dimension, a
+positive semidefinite factor realizes the centered Gaussian law and the Lipschitz bound.
+Display (15) holds directly under that law for any point of the convex cone. -/
+theorem thm4_from_covariance {N : ℕ} [NeZero N]
+    (R : Matrix (Fin N) (Fin N) ℝ) (hR : R.PosDef)
+    (K : ConvexCone ℝ (EuclideanSpace ℝ (Fin N))) (μ0 : EuclideanSpace ℝ (Fin N)) (hμ0 : μ0 ∈ K) :
+    (∃ A : Matrix (Fin N) (Fin N) ℝ, A.PosSemidef ∧ A * A.transpose = R ∧
+      (stdGaussian (EuclideanSpace ℝ (Fin N))).map (Matrix.toEuclideanLin A) =
+        multivariateGaussian 0 R ∧
+      LipschitzWith (Real.toNNReal (Real.sqrt (lambdaMax hR.isHermitian)))
+        (fun z => Metric.infDist (Matrix.toEuclideanLin A z) (K : Set (EuclideanSpace ℝ (Fin N))))) ∧
+    ∀ t : ℝ, 0 ≤ t →
+      (multivariateGaussian 0 R).real
+        {ε | (∫ x, Metric.infDist x (K : Set (EuclideanSpace ℝ (Fin N))) ∂multivariateGaussian 0 R) + t ≤
+          Metric.infDist (μ0 + ε) (K : Set (EuclideanSpace ℝ (Fin N)))} ≤
+        Real.exp (-t ^ 2 / (2 * lambdaMax hR.isHermitian)) := by
+  let A := CFC.sqrt R
+  have hA : A.PosSemidef := Matrix.nonneg_iff_posSemidef.mp (CFC.sqrt_nonneg R)
+  have factor : A * A.transpose = R := by
+    rw [← Matrix.conjTranspose_eq_transpose_of_trivial, hA.isHermitian.eq]
+    exact CFC.sqrt_mul_sqrt_self R hR.posSemidef.nonneg
+  have law : (stdGaussian (EuclideanSpace ℝ (Fin N))).map (Matrix.toEuclideanLin A) =
+      multivariateGaussian 0 R := by
+    simp only [multivariateGaussian, zero_add]
+    rfl
+  refine ⟨⟨A, hA, factor, law, thm4_lipschitz R A hR.isHermitian factor _ ⟨μ0, hμ0⟩⟩, ?_⟩
+  intro t ht
+  have hmeas : Measurable (Matrix.toEuclideanLin A) :=
+    (Matrix.toEuclideanLin A).continuous_of_finiteDimensional.measurable
+  have hdist := (Metric.lipschitz_infDist_pt (K : Set (EuclideanSpace ℝ (Fin N)))).continuous
+  have shift : Measurable (fun ε => Metric.infDist (μ0 + ε) (K : Set (EuclideanSpace ℝ (Fin N)))) :=
+    (hdist.comp (continuous_const.add continuous_id)).measurable
+  rw [← law, integral_map hmeas.aemeasurable hdist.aestronglyMeasurable,
+    map_measureReal_apply hmeas (measurableSet_le measurable_const shift)]
+  exact thm4_concentration R A hR.isHermitian hR factor K μ0 hμ0 t ht
 
 /-- Theorem 4, i.i.d. case: for a nonempty convex cone `𝒦` and standard Gaussian `ε` in `ℝ^N`,
 `E[dist(ε, 𝒦)] ≤ √N`. -/

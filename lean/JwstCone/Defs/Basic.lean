@@ -14,7 +14,7 @@ public import Mathlib.Geometry.Convex.Cone.Basic
 public import Mathlib.Data.Matrix.Mul
 
 /-!
-# Definitions for the theorems of *Starspots Alone Cannot Explain the JWST Spectrum of WASP-39b*
+# Definitions for the theorems of *Starspots Alone Cannot Explain Two JWST Spectra of WASP-39b*
 
 The named objects that the statements use.
 

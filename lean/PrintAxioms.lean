@@ -137,6 +137,9 @@ import JwstCone
 #check @JwstCone.thm4_concentration
 #print axioms JwstCone.thm4_concentration
 
+#check @JwstCone.thm4_from_covariance
+#print axioms JwstCone.thm4_from_covariance
+
 #check @JwstCone.thm4_iid_mean
 #print axioms JwstCone.thm4_iid_mean
 

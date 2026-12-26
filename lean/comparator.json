@@ -48,6 +48,7 @@
     "JwstCone.thm4_cone_shift",
     "JwstCone.thm4_lipschitz",
     "JwstCone.thm4_concentration",
+    "JwstCone.thm4_from_covariance",
     "JwstCone.thm4_iid_mean",
     "JwstCone.thm4_ar1_eigenvalue",
     "JwstCone.thm4_ar1",
